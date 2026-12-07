@@ -29,14 +29,19 @@
                         },
                         mustard: {
                             DEFAULT: '#C49A3A',
-                            light: '#D6B056',
-                            pale: '#FBF4E4',
-                            border: '#E8D39E'
+                            light: '#D9B664',
+                            pale: '#FAF3E1',
+                            dark: '#9C7825'
                         },
-                        sand: '#E5E0D5'
+                        sand: '#E4DFD3',
+                        charcoal: '#262825'
                     },
                     fontFamily: {
-                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif']
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(62, 74, 54, 0.05)',
+                        'card': '0 1px 3px rgba(62, 74, 54, 0.06), 0 1px 2px rgba(62, 74, 54, 0.04)',
                     }
                 }
             }
@@ -46,54 +51,33 @@
     <style>
         body {
             background-color: #F9F7F2;
-            color: #3E4A36;
+            color: #262825;
             font-family: 'Pretendard', sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-        /* Custom subtle scrollbars */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F9F7F2; }
+        ::-webkit-scrollbar-thumb { background: #D8D1C2; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C49A3A; }
+        .tab-active {
+            background-color: #3E4A36;
+            color: #F9F7F2;
         }
-        ::-webkit-scrollbar-track {
-            background: #F9F7F2;
+        .tab-inactive {
+            color: #55634B;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #D6D0C4;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #C49A3A;
-        }
-        .fade-in {
-            animation: fadeIn 0.2s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+        .tab-inactive:hover {
+            background-color: #F2EEE5;
+            color: #3E4A36;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row selection:bg-mustard/20 selection:text-olive">
+<body class="min-h-screen flex flex-col lg:flex-row">
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-        <div class="bg-olive text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-olive-light">
-            <span class="w-2 h-2 rounded-full bg-mustard shrink-0"></span>
-            <span id="toast-msg">알림</span>
-        </div>
-    </div>
-
-    <!-- Mobile Top Bar -->
-    <header class="lg:hidden sticky top-0 z-30 bg-ivory-surface border-b border-sand px-4 py-3 flex items-center justify-between">
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-ivory-surface/95 backdrop-blur border-b border-sand px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-olive text-ivory flex items-center justify-center font-semibold text-sm">
-                O
-            </div>
-            <div>
-                <h1 class="text-sm font-bold text-olive leading-tight">오워아트스튜디오</h1>
-                <p class="text-[11px] text-olive-muted">수강생 관리 시스템</p>
-            </div>
+            <img src="./logo.png" alt="ohour studio" class="h-9 w-auto object-contain mix-blend-multiply" />
         </div>
         <div class="flex items-center gap-2">
             <button onclick="openAddStudentModal()" class="px-3 py-1.5 rounded-lg bg-olive text-white text-xs font-medium flex items-center gap-1">
@@ -110,13 +94,13 @@
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-olive/30 z-30 hidden lg:hidden"></div>
 
     <!-- Left Sidebar Navigation -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-ivory-surface border-r border-sand flex flex-col justify-between transition-transform -translate-x-full lg:translate-x-0 shrink-0">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-ivory-surface border-r border-sand flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
         <div>
             <!-- Studio Brand Header -->
             <div class="p-6 border-b border-sand">
-               <div class="flex items-center">
-                        <img src="./logo.png" alt="ohour studio" class="h-12 w-auto object-contain mix-blend-multiply" />
-                    </div>
+                <div class="flex items-center">
+                    <img src="./logo.png" alt="ohour studio" class="h-12 w-auto object-contain mix-blend-multiply" />
+                </div>
                 <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-ivory text-[11px] text-olive-muted flex items-center justify-between">
                     <span>중랑구 면목 아틀리에</span>
                     <span class="inline-flex items-center gap-1 text-olive font-medium">
@@ -127,343 +111,291 @@
 
             <!-- Navigation Menu -->
             <nav class="p-3.5 space-y-1">
-                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-olive text-white transition-all">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-active">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                     <span>대시보드</span>
                 </button>
-                <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-olive-light hover:bg-ivory transition-all">
+                <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                     <span class="flex items-center gap-3">
                         <i data-lucide="users" class="w-4 h-4"></i>
                         <span>수강생 명단</span>
                     </span>
-                    <span id="nav-student-count" class="text-xs px-2 py-0.5 rounded-full bg-ivory-deep text-olive font-semibold">0</span>
+                    <span id="sidebar-student-count" class="text-xs px-2 py-0.5 rounded-full bg-ivory-deep text-olive font-semibold">0</span>
                 </button>
-                <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-olive-light hover:bg-ivory transition-all">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    <span>출석 및 회차 관리</span>
-                </button>
-                <button onclick="switchTab('passes')" data-tab="passes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-olive-light hover:bg-ivory transition-all">
+                <button onclick="switchTab('tickets')" data-tab="tickets" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                     <span class="flex items-center gap-3">
                         <i data-lucide="ticket" class="w-4 h-4"></i>
-                        <span>수강권 · 결제 관리</span>
+                        <span>수강권 · 회차 관리</span>
                     </span>
-                    <span id="nav-expiry-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-mustard text-white font-bold">0</span>
+                    <span id="sidebar-alert-badge" class="hidden text-[11px] px-1.5 py-0.5 rounded-full bg-mustard text-white font-semibold">0</span>
                 </button>
-                <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-olive-light hover:bg-ivory transition-all">
+                <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                     <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                    <span>클래스 일정표</span>
+                    <span>주간 시간표 · 정원</span>
                 </button>
             </nav>
         </div>
 
-        <!-- Bottom Action & Reset -->
+        <!-- Bottom Studio Actions -->
         <div class="p-4 border-t border-sand space-y-2.5">
-            <button onclick="openAddStudentModal()" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:bg-olive-light text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-2xs">
-                <i data-lucide="user-plus" class="w-4 h-4 text-mustard"></i>
-                <span>+ 신규 수강생 등록</span>
+            <button onclick="openAddStudentModal()" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:bg-olive-light text-ivory text-sm font-medium flex items-center justify-center gap-2 shadow-soft transition-colors">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>신규 수강생 등록</span>
             </button>
-            <button onclick="resetDemoData()" class="w-full py-1.5 text-[11px] text-olive-muted hover:text-olive transition-colors text-center">
-                샘플 데이터 초기화
-            </button>
+            <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-olive-muted">
+                <span>로컬 자동 저장됨</span>
+                <button onclick="resetDemoData()" class="underline hover:text-olive" title="샘플 데이터로 초기화">초기화</button>
+            </div>
         </div>
     </aside>
 
-    <!-- Main Workspace Area -->
-    <main class="flex-1 min-w-0">
-        <!-- Desktop Top Header -->
-        <div class="hidden lg:flex sticky top-0 z-20 bg-ivory/90 backdrop-blur-md border-b border-sand px-8 h-16 items-center justify-between">
-            <div class="flex items-center gap-3">
-                <h2 id="page-title" class="text-lg font-bold text-olive">대시보드</h2>
-                <span class="text-sand">|</span>
-                <span id="current-date-label" class="text-xs text-olive-muted font-medium">오늘 일정 및 수강권 현황</span>
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- Top Workspace Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <p id="current-date-label" class="text-xs font-medium text-mustard-dark tracking-wide mb-0.5"></p>
+                <h2 id="page-title" class="text-2xl font-bold text-olive tracking-tight">오늘의 아틀리에 현황</h2>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="relative">
+            <div class="flex items-center gap-2.5">
+                <div class="relative flex-1 sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-olive-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="수강생 이름·연락처 빠른 검색..." class="pl-9 pr-4 py-1.5 w-64 rounded-lg bg-ivory-surface border border-sand text-xs text-olive focus:outline-none focus:border-mustard">
+                    <input id="global-search" type="text" oninput="handleSearch(this.value)" placeholder="수강생 이름, 수강권, 작품 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-ivory-surface border border-sand text-sm focus:outline-none focus:border-olive placeholder:text-olive-muted/60">
                 </div>
-                <button onclick="openAddStudentModal()" class="px-4 py-2 rounded-lg bg-olive hover:bg-olive-light text-white text-xs font-semibold transition-all flex items-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5 text-mustard"></i>
-                    <span>신규 수강생 등록</span>
-                </button>
             </div>
         </div>
 
-        <!-- Dynamic View Container -->
-        <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-            
-            <!-- ========================================== -->
-            <!-- TAB 1: DASHBOARD (대시보드)                -->
-            <!-- ========================================== -->
-            <section id="view-dashboard" class="tab-view space-y-6 fade-in">
-                <!-- KPI Summary Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div class="bg-ivory-surface p-5 rounded-xl border border-sand">
-                        <div class="flex items-center justify-between text-olive-muted mb-3">
-                            <span class="text-xs font-medium">총 등록 수강생</span>
-                            <div class="w-8 h-8 rounded-lg bg-olive-pale text-olive flex items-center justify-center">
-                                <i data-lucide="users" class="w-4 h-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline gap-2">
-                            <span id="kpi-total" class="text-2xl font-bold text-olive">0명</span>
-                            <span class="text-xs text-olive-muted">활성 수강권 기준</span>
-                        </div>
+        <!-- TAB 1: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-sand shadow-card">
+                    <div class="flex items-center justify-between text-olive-muted mb-2">
+                        <span class="text-xs font-medium">활동 수강생</span>
+                        <span class="p-1.5 rounded-lg bg-olive-pale text-olive"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
                     </div>
-
-                    <div class="bg-ivory-surface p-5 rounded-xl border border-sand">
-                        <div class="flex items-center justify-between text-olive-muted mb-3">
-                            <span class="text-xs font-medium">오늘 수업 예정</span>
-                            <div class="w-8 h-8 rounded-lg bg-olive-pale text-olive flex items-center justify-center">
-                                <i data-lucide="clock" class="w-4 h-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline gap-2">
-                            <span id="kpi-today" class="text-2xl font-bold text-olive">0명</span>
-                            <span id="kpi-today-done" class="text-xs text-emerald-700 font-medium">출석 완료 0명</span>
-                        </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-total-students" class="text-2xl font-bold text-olive">0</span>
+                        <span class="text-xs text-olive-muted">명</span>
                     </div>
+                    <p id="kpi-class-breakdown" class="text-[11px] text-olive-muted mt-1.5 truncate">정규 · 드로잉 · 유화 · 디지털</p>
+                </div>
 
-                    <!-- Highlighted Mustard Alert Card -->
-                    <div class="bg-mustard-pale p-5 rounded-xl border border-mustard-border">
-                        <div class="flex items-center justify-between text-olive mb-3">
-                            <span class="text-xs font-semibold flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-mustard"></span>
-                                잔여 1회 / 만료 임박
-                            </span>
-                            <div class="w-8 h-8 rounded-lg bg-mustard text-white flex items-center justify-center">
+                <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-sand shadow-card">
+                    <div class="flex items-center justify-between text-olive-muted mb-2">
+                        <span class="text-xs font-medium">오늘 수업 예정</span>
+                        <span class="p-1.5 rounded-lg bg-olive-pale text-olive"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i></span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-today-count" class="text-2xl font-bold text-olive">0</span>
+                        <span class="text-xs text-olive-muted">명</span>
+                    </div>
+                    <p id="kpi-today-attended" class="text-[11px] text-emerald-700 font-medium mt-1.5">출석 완료 0명</p>
+                </div>
+
+                <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-mustard/40 shadow-card">
+                    <div class="flex items-center justify-between text-mustard-dark mb-2">
+                        <span class="text-xs font-semibold">수강권 만료 임박</span>
+                        <span class="p-1.5 rounded-lg bg-mustard-pale text-mustard-dark"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i></span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-expiring-count" class="text-2xl font-bold text-mustard-dark">0</span>
+                        <span class="text-xs text-mustard-dark">명</span>
+                    </div>
+                    <p class="text-[11px] text-olive-muted mt-1.5">잔여 1회 이하 · 재등록 안내</p>
+                </div>
+
+                <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-sand shadow-card">
+                    <div class="flex items-center justify-between text-olive-muted mb-2">
+                        <span class="text-xs font-medium">이번 달 누적 출석</span>
+                        <span class="p-1.5 rounded-lg bg-olive-pale text-olive"><i data-lucide="palette" class="w-3.5 h-3.5"></i></span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-month-attendance" class="text-2xl font-bold text-olive">0</span>
+                        <span class="text-xs text-olive-muted">회</span>
+                    </div>
+                    <p class="text-[11px] text-olive-muted mt-1.5">출석 차감 기준 자동 집계</p>
+                </div>
+            </div>
+
+            <!-- Two-Column Operational Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left 2 Columns: Today's Attendance Check-in -->
+                <div class="lg:col-span-2 bg-ivory-surface rounded-2xl border border-sand shadow-card overflow-hidden">
+                    <div class="p-5 border-b border-sand flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-olive flex items-center gap-2">
+                                <span>오늘의 출석 체크</span>
+                                <span id="today-day-badge" class="text-xs px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold"></span>
+                            </h3>
+                            <p class="text-xs text-olive-muted mt-0.5">출석 버튼을 누르면 잔여 회차가 1회 자동 차감됩니다.</p>
+                        </div>
+                        <select id="day-filter-select" onchange="renderDashboard()" class="text-xs px-3 py-1.5 rounded-lg border border-sand bg-ivory text-olive font-medium focus:outline-none">
+                            <option value="TODAY">오늘 요일만 보기</option>
+                            <option value="ALL">전체 요일 수강생 보기</option>
+                        </select>
+                    </div>
+                    <div id="today-attendance-list" class="divide-y divide-sand/70"></div>
+                </div>
+
+                <!-- Right 1 Column: Renewal Alerts & Recent Logs -->
+                <div class="space-y-6">
+                    <!-- Expiring Tickets Card -->
+                    <div class="bg-ivory-surface rounded-2xl border border-mustard/50 shadow-card overflow-hidden">
+                        <div class="p-4 bg-mustard-pale/70 border-b border-mustard/20 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-mustard-dark flex items-center gap-1.5">
                                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
-                            </div>
+                                <span>잔여 1회 · 만료 알림</span>
+                            </h3>
+                            <span class="text-[11px] text-mustard-dark font-medium">카톡 안내 복사</span>
                         </div>
-                        <div class="flex items-baseline gap-2">
-                            <span id="kpi-expiring" class="text-2xl font-bold text-olive">0명</span>
-                            <span class="text-xs text-olive-light font-medium">재등록 안내 필요</span>
-                        </div>
+                        <div id="renewal-alert-list" class="p-4 space-y-3"></div>
                     </div>
 
-                    <div class="bg-ivory-surface p-5 rounded-xl border border-sand">
-                        <div class="flex items-center justify-between text-olive-muted mb-3">
-                            <span class="text-xs font-medium">이번 달 신규 / 재등록</span>
-                            <div class="w-8 h-8 rounded-lg bg-olive-pale text-olive flex items-center justify-center">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            </div>
+                    <!-- Recent Activity Log -->
+                    <div class="bg-ivory-surface rounded-2xl border border-sand shadow-card overflow-hidden">
+                        <div class="p-4 border-b border-sand flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-olive">최근 출석 · 회차 변동</h3>
+                            <span class="text-[11px] text-olive-muted">실시간 기록</span>
                         </div>
-                        <div class="flex items-baseline gap-2">
-                            <span id="kpi-monthly" class="text-2xl font-bold text-olive">신규 3 · 재등록 5</span>
-                        </div>
+                        <div id="recent-logs-list" class="p-4 space-y-3 max-h-72 overflow-y-auto"></div>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- Main Dashboard Grid: Today's Check-in & Expiry Alerts -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Today's Class Check-in Widget (7 cols) -->
-                    <div class="lg:col-span-7 bg-ivory-surface rounded-xl border border-sand overflow-hidden flex flex-col">
-                        <div class="px-5 py-4 border-b border-sand flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-base font-bold text-olive flex items-center gap-2">
-                                    오늘의 출석 체크
-                                    <span id="today-day-badge" class="px-2 py-0.5 rounded bg-olive-pale text-olive text-xs font-semibold">오늘 수업</span>
-                                </h3>
-                                <p class="text-xs text-olive-muted mt-0.5">출석 처리 버튼 클릭 시 잔여 회차가 자동으로 1회 차감됩니다.</p>
-                            </div>
-                            <button onclick="switchTab('attendance')" class="text-xs font-medium text-olive hover:text-mustard underline underline-offset-4">
-                                전체 출석부 보기 →
-                            </button>
-                        </div>
-
-                        <div id="today-checkin-list" class="divide-y divide-sand/70 flex-1">
-                            <!-- Rendered via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Expiry Alert List (5 cols) -->
-                    <div class="lg:col-span-5 bg-ivory-surface rounded-xl border border-sand overflow-hidden flex flex-col">
-                        <div class="px-5 py-4 bg-mustard-pale/60 border-b border-mustard-border/60 flex items-center justify-between">
-                            <div>
-                                <h3 class="text-base font-bold text-olive flex items-center gap-1.5">
-                                    <i data-lucide="alert-circle" class="w-4 h-4 text-mustard"></i>
-                                    수강권 만료 임박 알림
-                                </h3>
-                                <p class="text-xs text-olive-light mt-0.5">잔여 0~1회 수강생에게 재등록 안내를 보내세요.</p>
-                            </div>
-                        </div>
-
-                        <div id="expiry-alert-list" class="divide-y divide-sand/70 flex-1">
-                            <!-- Rendered via JS -->
-                        </div>
-                    </div>
+        <!-- TAB 2: STUDENTS DIRECTORY -->
+        <section id="view-students" class="hidden space-y-5">
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="category-filters" class="flex flex-wrap gap-1.5">
+                    <button onclick="setCategoryFilter('전체')" data-cat="전체" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-olive text-ivory">전체</button>
+                    <button onclick="setCategoryFilter('자유 클래스')" data-cat="자유 클래스" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">자유 클래스</button>
+                    <button onclick="setCategoryFilter('드로잉')" data-cat="드로잉" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">드로잉 (기초·중급·상급)</button>
+                    <button onclick="setCategoryFilter('유화')" data-cat="유화" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">유화 (기초·중급·상급)</button>
+                    <button onclick="setCategoryFilter('디지털 드로잉')" data-cat="디지털 드로잉" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">디지털 드로잉</button>
                 </div>
-            </section>
+                <select id="status-filter" onchange="renderStudents()" class="text-xs px-3 py-1.5 rounded-xl border border-sand bg-ivory-surface text-olive font-medium">
+                    <option value="ALL">모든 상태</option>
+                    <option value="LOW">잔여 1회 이하만</option>
+                    <option value="ACTIVE">잔여 2회 이상</option>
+                </select>
+            </div>
 
-            <!-- ========================================== -->
-            <!-- TAB 2: STUDENT MANAGEMENT (수강생 명단)     -->
-            <!-- ========================================== -->
-            <section id="view-students" class="tab-view hidden space-y-5 fade-in">
-                <!-- Filter & Search Bar -->
-                <div class="bg-ivory-surface p-4 rounded-xl border border-sand flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <!-- Category Pills -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                        <button onclick="setStudentFilter('all', this)" class="stu-filter-btn active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive text-white">전체</button>
-                        <button onclick="setStudentFilter('정규 클래스', this)" class="stu-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-ivory text-olive-light hover:bg-ivory-deep">정규 클래스</button>
-                        <button onclick="setStudentFilter('원데이 워크숍', this)" class="stu-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-ivory text-olive-light hover:bg-ivory-deep">원데이 워크숍</button>
-                        <button onclick="setStudentFilter('디지털 드로잉', this)" class="stu-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-ivory text-olive-light hover:bg-ivory-deep">디지털 드로잉</button>
-                        <button onclick="setStudentFilter('시니어 클래스', this)" class="stu-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-ivory text-olive-light hover:bg-ivory-deep">시니어 클래스</button>
-                        <button onclick="setStudentFilter('다섯시 그림반상회', this)" class="stu-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-ivory text-olive-light hover:bg-ivory-deep">다섯시 그림반상회</button>
-                    </div>
+            <!-- Student Cards Grid -->
+            <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
 
-                    <!-- Search Input -->
-                    <div class="relative w-full md:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-olive-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="student-search-input" oninput="renderStudentList()" placeholder="이름, 연락처, 재료 검색..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-ivory border border-sand text-xs text-olive focus:outline-none focus:border-mustard">
-                    </div>
-                </div>
-
-                <!-- Students Cards Grid -->
-                <div id="student-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    <!-- Rendered via JS -->
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- TAB 3: ATTENDANCE & SESSIONS (출석/회차)   -->
-            <!-- ========================================== -->
-            <section id="view-attendance" class="tab-view hidden space-y-5 fade-in">
-                <div class="bg-ivory-surface p-5 rounded-xl border border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- TAB 3: TICKETS & RENEWALS -->
+        <section id="view-tickets" class="hidden space-y-6">
+            <!-- Studio Ticket Catalog Summary -->
+            <div class="bg-ivory-surface rounded-2xl border border-sand shadow-card p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
-                        <h3 class="text-base font-bold text-olive">수강생별 회차 스탬프 & 출석 현황</h3>
-                        <p class="text-xs text-olive-muted mt-0.5">각 회차 배지를 확인하고 출석 차감, 보강 기록, 또는 직전 출석 취소를 관리할 수 있습니다.</p>
+                        <h3 class="text-base font-bold text-olive">오워아트스튜디오 수강권 구성 (총 10종)</h3>
+                        <p class="text-xs text-olive-muted mt-0.5">각 수강권별 등록 인원과 회차 구성을 한눈에 확인합니다.</p>
+                    </div>
+                </div>
+                <div id="ticket-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Student Ticket Balances & Quick Renewal -->
+            <div class="bg-ivory-surface rounded-2xl border border-sand shadow-card overflow-hidden">
+                <div class="p-5 border-b border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-olive">수강생별 잔여 회차 및 수강권 연장</h3>
+                        <p class="text-xs text-olive-muted mt-0.5">잔여 회차가 적은 순서대로 정렬됩니다. 우측 버튼으로 보유 수강권 회차만큼 즉시 연장할 수 있습니다.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-ivory-deep/70 border-b border-sand text-[11px] font-semibold text-olive-muted uppercase">
+                                <th class="py-3 px-4">수강생</th>
+                                <th class="py-3 px-4">보유 수강권</th>
+                                <th class="py-3 px-4">잔여 / 총 회차</th>
+                                <th class="py-3 px-4">최근 출석일</th>
+                                <th class="py-3 px-4 text-right">수강권 연장 · 안내</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tickets-table-body" class="divide-y divide-sand/70 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: WEEKLY SCHEDULE -->
+        <section id="view-schedule" class="hidden space-y-5">
+            <div class="bg-ivory-surface p-5 rounded-2xl border border-sand shadow-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-base font-bold text-olive">주간 정규 · 클래스 시간표</h3>
+                        <p class="text-xs text-olive-muted mt-0.5">타임별 배정된 수강생 현황입니다. (타임당 권장 정원 6명 기준)</p>
                     </div>
                     <div class="flex items-center gap-3 text-xs">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-olive inline-block"></span>출석 완료</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-mustard-pale border border-mustard inline-block"></span>잔여 회차</span>
+                        <span class="inline-flex items-center gap-1.5 text-olive-muted"><span class="w-2.5 h-2.5 rounded-full bg-olive"></span>여유</span>
+                        <span class="inline-flex items-center gap-1.5 text-mustard-dark font-medium"><span class="w-2.5 h-2.5 rounded-full bg-mustard"></span>마감 임박(5~6명)</span>
                     </div>
                 </div>
+                <div id="weekly-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
 
-                <div id="attendance-tracker-list" class="space-y-3">
-                    <!-- Rendered via JS -->
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- TAB 4: TUITION & PASSES (수강권·결제 관리) -->
-            <!-- ========================================== -->
-            <section id="view-passes" class="tab-view hidden space-y-5 fade-in">
-                <div class="bg-ivory-surface rounded-xl border border-sand overflow-hidden">
-                    <div class="px-5 py-4 border-b border-sand flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-base font-bold text-olive">수강권 및 결제 · 연장 현황</h3>
-                            <p class="text-xs text-olive-muted mt-0.5">잔여 회차가 적은 순으로 정렬됩니다. 원클릭으로 4회/8회 수강권을 연장하세요.</p>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-ivory border-b border-sand text-[11px] font-semibold text-olive-muted uppercase">
-                                    <th class="py-3 px-4">수강생</th>
-                                    <th class="py-3 px-4">클래스 / 재료</th>
-                                    <th class="py-3 px-4">수강권 진행률</th>
-                                    <th class="py-3 px-4">결제 상태</th>
-                                    <th class="py-3 px-4 text-right">수강권 연장 / 알림</th>
-                                </tr>
-                            </thead>
-                            <tbody id="passes-table-body" class="divide-y divide-sand/70 text-xs sm:text-sm">
-                                <!-- Rendered via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- TAB 5: WEEKLY SCHEDULE (클래스 일정표)     -->
-            <!-- ========================================== -->
-            <section id="view-schedule" class="tab-view hidden space-y-5 fade-in">
-                <div class="bg-ivory-surface p-5 rounded-xl border border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-base font-bold text-olive">주간 클래스 시간표 (화 ~ 일)</h3>
-                        <p class="text-xs text-olive-muted mt-0.5">타임별 정원(최대 6명) 및 배정된 수강생 현황입니다. 일요일 오후 5시는 '다섯시 그림반상회'가 운영됩니다.</p>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-lg bg-mustard-pale border border-mustard-border text-xs font-medium text-olive">
-                        타임당 최대 정원 6명
-                    </span>
-                </div>
-
-                <!-- Tuesday to Sunday Grid -->
-                <div id="weekly-timetable-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    <!-- Rendered via JS -->
-                </div>
-            </section>
-
-        </div>
     </main>
 
-    <!-- ============================================================ -->
-    <!-- MODAL 1: 수강생 상세 / 진도 메모 / 회차 연장 모달             -->
-    <!-- ============================================================ -->
-    <div id="student-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-olive/40 backdrop-blur-xs">
-        <div class="bg-ivory-surface w-full max-w-2xl rounded-2xl border border-sand shadow-xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
-            <!-- Header -->
-            <div class="px-6 py-4 bg-ivory border-b border-sand flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <div id="detail-avatar" class="w-10 h-10 rounded-xl bg-olive text-white font-bold flex items-center justify-center text-base">
-                        김
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 id="detail-name" class="text-base font-bold text-olive">수강생 이름</h3>
-                            <span id="detail-class-badge" class="px-2 py-0.5 rounded bg-olive-pale text-olive text-[11px] font-semibold">정규 클래스</span>
-                        </div>
-                        <p id="detail-phone" class="text-xs text-olive-muted mt-0.5">010-0000-0000</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('student-detail-modal')" class="w-8 h-8 rounded-lg hover:bg-ivory-deep flex items-center justify-center text-olive-light">
+    <!-- MODAL: ADD / EDIT STUDENT -->
+    <div id="student-modal" class="fixed inset-0 z-50 bg-charcoal/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+        <div class="bg-ivory-surface rounded-2xl border border-sand max-w-lg w-full shadow-xl overflow-hidden animate-fadeIn">
+            <div class="px-6 py-4 border-b border-sand flex items-center justify-between bg-ivory">
+                <h3 id="modal-title" class="text-base font-bold text-olive">신규 수강생 등록</h3>
+                <button onclick="closeStudentModal()" class="p-1.5 rounded-lg text-olive-muted hover:bg-ivory-deep">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
+            <form id="student-form" onsubmit="saveStudentForm(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="form-student-id">
 
-            <!-- Body -->
-            <div class="p-6 overflow-y-auto space-y-6">
-                <!-- Quick Session Status & Renewal Controls -->
-                <div class="p-4 rounded-xl bg-ivory border border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="grid grid-cols-2 gap-3.5">
                     <div>
-                        <span class="text-xs text-olive-muted block">현재 수강권 현황</span>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span id="detail-session-summary" class="text-lg font-bold text-olive">총 4회 중 3회 완료</span>
-                            <span id="detail-remaining-badge" class="px-2 py-0.5 rounded-full bg-mustard text-white text-xs font-bold">잔여 1회</span>
-                        </div>
+                        <label class="block text-xs font-semibold text-olive mb-1">수강생 성함 *</label>
+                        <input id="form-name" type="text" required placeholder="예: 김서연" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="renewCurrentStudent(4)" class="px-3 py-2 rounded-lg bg-olive hover:bg-olive-light text-white text-xs font-semibold transition-all">
-                            +4회 연장
-                        </button>
-                        <button onclick="renewCurrentStudent(8)" class="px-3 py-2 rounded-lg bg-olive-pale hover:bg-olive text-olive hover:text-white text-xs font-semibold transition-all">
-                            +8회 연장
-                        </button>
-                        <button onclick="copyRenewalNoticeById(currentDetailStudentId)" class="px-3 py-2 rounded-lg bg-mustard-pale border border-mustard-border text-olive text-xs font-semibold hover:bg-mustard hover:text-white transition-all">
-                            재등록 안내 복사
-                        </button>
+                    <div>
+                        <label class="block text-xs font-semibold text-olive mb-1">연락처 (뒷자리/전체)</label>
+                        <input id="form-phone" type="text" placeholder="010-1234-5678" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
                     </div>
                 </div>
 
-                <!-- Editable Student Info -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-olive mb-1">수강권 선택 *</label>
+                    <select id="form-ticket" onchange="handleTicketSelectChange()" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
+                        <optgroup label="자유 클래스">
+                            <option value="자유 클래스 4회" data-cat="자유 클래스" data-sessions="4">자유 클래스 4회</option>
+                            <option value="자유 클래스 8회" data-cat="자유 클래스" data-sessions="8">자유 클래스 8회</option>
+                            <option value="자유 클래스 12회" data-cat="자유 클래스" data-sessions="12">자유 클래스 12회</option>
+                        </optgroup>
+                        <optgroup label="드로잉 클래스">
+                            <option value="기초 드로잉 4회" data-cat="드로잉" data-sessions="4">기초 드로잉 4회</option>
+                            <option value="중급 드로잉 4회" data-cat="드로잉" data-sessions="4">중급 드로잉 4회</option>
+                            <option value="상급 드로잉 4회" data-cat="드로잉" data-sessions="4">상급 드로잉 4회</option>
+                        </optgroup>
+                        <optgroup label="유화 클래스">
+                            <option value="기초 유화 5회" data-cat="유화" data-sessions="5">기초 유화 5회</option>
+                            <option value="중급 유화 5회" data-cat="유화" data-sessions="5">중급 유화 5회</option>
+                            <option value="상급 유화 5회" data-cat="유화" data-sessions="5">상급 유화 5회</option>
+                        </optgroup>
+                        <optgroup label="디지털 드로잉">
+                            <option value="디지털 드로잉 4회" data-cat="디지털 드로잉" data-sessions="4">디지털 드로잉 4회</option>
+                            <option value="디지털 드로잉 6회" data-cat="디지털 드로잉" data-sessions="6">디지털 드로잉 6회</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">수강 클래스</label>
-                        <select id="detail-edit-class" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-xs sm:text-sm text-olive">
-                            <option value="정규 클래스">정규 클래스</option>
-                            <option value="원데이 워크숍">원데이 워크숍</option>
-                            <option value="디지털 드로잉">디지털 드로잉</option>
-                            <option value="시니어 클래스">시니어 클래스</option>
-                            <option value="다섯시 그림반상회">다섯시 그림반상회</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">주 사용 재료</label>
-                        <input id="detail-edit-medium" type="text" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-xs sm:text-sm text-olive">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">고정 수업 요일</label>
-                        <select id="detail-edit-day" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-xs sm:text-sm text-olive">
+                        <label class="block text-xs font-semibold text-olive mb-1">주 수업 요일 *</label>
+                        <select id="form-day" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
                             <option value="화">화요일</option>
                             <option value="수">수요일</option>
                             <option value="목">목요일</option>
@@ -473,341 +405,255 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">수업 시간대</label>
-                        <input id="detail-edit-time" type="text" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-xs sm:text-sm text-olive">
-                    </div>
-                </div>
-
-                <!-- Instructor Progress Memo -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-semibold text-olive">강사 코칭 & 작품 진행 메모</label>
-                        <span class="text-[11px] text-olive-muted">진행 중인 레퍼런스, 조색 팁, 특이사항 기록</span>
-                    </div>
-                    <textarea id="detail-edit-memo" rows="3" class="w-full p-3 rounded-xl bg-ivory border border-sand text-xs sm:text-sm text-olive leading-relaxed focus:outline-none focus:border-mustard"></textarea>
-                    <div class="mt-2 flex justify-end">
-                        <button onclick="saveStudentDetailEdits()" class="px-4 py-2 rounded-lg bg-olive text-white text-xs font-semibold hover:bg-olive-light transition-all">
-                            변경사항 및 메모 저장
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Attendance History Log -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-olive">출석 및 회차 차감 기록</h4>
-                        <div class="flex items-center gap-2">
-                            <button onclick="checkInStudent(currentDetailStudentId, '출석')" class="px-2.5 py-1 rounded bg-olive text-white text-[11px] font-medium hover:bg-olive-light">
-                                + 1회 출석 처리
-                            </button>
-                            <button onclick="undoLastAttendance(currentDetailStudentId)" class="px-2.5 py-1 rounded bg-ivory border border-sand text-olive-light text-[11px] font-medium hover:bg-ivory-deep">
-                                직전 출석 취소
-                            </button>
-                        </div>
-                    </div>
-                    <div id="detail-history-list" class="bg-ivory rounded-xl border border-sand divide-y divide-sand/70 max-h-44 overflow-y-auto">
-                        <!-- History rows -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- MODAL 2: 신규 수강생 등록 모달                                -->
-    <!-- ============================================================ -->
-    <div id="add-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-olive/40 backdrop-blur-xs">
-        <div class="bg-ivory-surface w-full max-w-lg rounded-2xl border border-sand shadow-xl overflow-hidden fade-in">
-            <div class="px-6 py-4 bg-ivory border-b border-sand flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] font-bold tracking-widest text-mustard uppercase">NEW REGISTRATION</span>
-                    <h3 class="text-base font-bold text-olive">신규 수강생 등록</h3>
-                </div>
-                <button onclick="closeModal('add-student-modal')" class="w-8 h-8 rounded-lg hover:bg-ivory-deep flex items-center justify-center text-olive-light">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleAddStudentSubmit(event)" class="p-6 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">수강생 이름 *</label>
-                        <input id="new-name" type="text" required placeholder="예: 김서연" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive focus:outline-none focus:border-mustard">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">연락처 *</label>
-                        <input id="new-phone" type="text" required placeholder="예: 010-1234-5678" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive focus:outline-none focus:border-mustard">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">클래스 구분</label>
-                        <select id="new-class" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive">
-                            <option value="정규 클래스">정규 클래스</option>
-                            <option value="원데이 워크숍">원데이 워크숍</option>
-                            <option value="디지털 드로잉">디지털 드로잉</option>
-                            <option value="시니어 클래스">시니어 클래스</option>
-                            <option value="다섯시 그림반상회">다섯시 그림반상회</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">등록 수강권 회차</label>
-                        <select id="new-total-sessions" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive">
-                            <option value="4">4회권 (정규 1개월)</option>
-                            <option value="8">8회권 (정규 2개월)</option>
-                            <option value="1">1회권 (원데이/반상회)</option>
-                            <option value="12">12회권 (정규 3개월)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">주 사용 재료</label>
-                        <input id="new-medium" type="text" placeholder="예: 아크릴, 유화" required class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">희망 요일</label>
-                        <select id="new-day" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive">
-                            <option value="화">화요일</option>
-                            <option value="수">수요일</option>
-                            <option value="목">목요일</option>
-                            <option value="금">금요일</option>
-                            <option value="토" selected>토요일</option>
-                            <option value="일">일요일</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">수업 시간대</label>
-                        <select id="new-time" class="w-full px-3 py-2 rounded-lg bg-ivory border border-sand text-sm text-olive">
+                        <label class="block text-xs font-semibold text-olive mb-1">수업 시간대 *</label>
+                        <select id="form-time" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
                             <option value="11:00">오전 11:00</option>
-                            <option value="14:00" selected>오후 14:00</option>
+                            <option value="14:00">오후 14:00</option>
                             <option value="17:00">오후 17:00</option>
                             <option value="19:30">저녁 19:30</option>
                         </select>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-olive mb-1">초기 상담 메모</label>
-                    <textarea id="new-memo" rows="2" placeholder="그림 경험, 희망 작품 스타일, 알레르기/특이사항 등" class="w-full p-3 rounded-xl bg-ivory border border-sand text-sm text-olive focus:outline-none focus:border-mustard"></textarea>
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-olive mb-1">잔여 회차 *</label>
+                        <input id="form-remaining" type="number" min="0" max="50" value="4" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-olive mb-1">총 등록 회차 *</label>
+                        <input id="form-total" type="number" min="1" max="50" value="4" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
+                    </div>
                 </div>
 
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeModal('add-student-modal')" class="px-4 py-2.5 rounded-xl bg-ivory border border-sand text-xs font-semibold text-olive-light hover:bg-ivory-deep">
-                        취소
+                <div>
+                    <label class="block text-xs font-semibold text-olive mb-1">진행 작품 · 재료 및 특이사항 메모</label>
+                    <textarea id="form-memo" rows="3" placeholder="예: 10호 캔버스 아크릴 풍경화 진행중, 붓 보관함 B-3 사용" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2">
+                    <button type="button" id="btn-delete-student" onclick="deleteCurrentStudent()" class="hidden px-3.5 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50">
+                        수강생 삭제
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-olive text-white text-xs font-semibold hover:bg-olive-light">
-                        수강생 등록 완료
-                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-sand text-olive text-xs font-semibold hover:bg-ivory">취소</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-olive text-ivory text-xs font-semibold hover:bg-olive-light">저장하기</button>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
-        // ============================================================
-        // 1. STATE & REALISTIC SAMPLE DATA (localStorage Persisted)
-        // ============================================================
-        const STORAGE_KEY = 'ohour_art_studio_students_v1';
-        const DAYS_MAP = ['일', '월', '화', '수', '목', '금', '토'];
-        const TODAY_OBJ = new Date();
-        // For realistic demo experience, if today is Monday (closed day), default today's check-in view to '화' or actual day
-        const ACTUAL_DAY_KOR = DAYS_MAP[TODAY_OBJ.getDay()];
-        const ACTIVE_TODAY_DAY = ACTUAL_DAY_KOR === '월' ? '화' : ACTUAL_DAY_KOR;
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-olive text-ivory px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium border border-olive-light">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-mustard-light"></i>
+            <span id="toast-message">처리되었습니다.</span>
+        </div>
+    </div>
 
-        const defaultStudents = [
+    <script>
+        const STORAGE_KEY = 'ohour_studio_manager_v2';
+        const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+        // 스튜디오 수강권 마스터 목록 (10종)
+        const TICKET_PLANS = [
+            { name: '자유 클래스 4회', category: '자유 클래스', sessions: 4 },
+            { name: '자유 클래스 8회', category: '자유 클래스', sessions: 8 },
+            { name: '자유 클래스 12회', category: '자유 클래스', sessions: 12 },
+            { name: '기초 드로잉 4회', category: '드로잉', sessions: 4 },
+            { name: '중급 드로잉 4회', category: '드로잉', sessions: 4 },
+            { name: '상급 드로잉 4회', category: '드로잉', sessions: 4 },
+            { name: '기초 유화 5회', category: '유화', sessions: 5 },
+            { name: '중급 유화 5회', category: '유화', sessions: 5 },
+            { name: '상급 유화 5회', category: '유화', sessions: 5 },
+            { name: '디지털 드로잉 4회', category: '디지털 드로잉', sessions: 4 },
+            { name: '디지털 드로잉 6회', category: '디지털 드로잉', sessions: 6 }
+        ];
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function getTodayDayChar() {
+            return DAYS_KO[new Date().getDay()];
+        }
+
+        const DEFAULT_STUDENTS = [
             {
-                id: 'stu-1',
-                name: '윤서아',
-                phone: '010-4821-9032',
-                classType: '정규 클래스',
-                medium: '아크릴 · 나이프 텍스처',
-                totalSessions: 4,
-                usedSessions: 3,
-                day: ACTIVE_TODAY_DAY,
+                id: 'st-1',
+                name: '윤지민',
+                phone: '010-4821-1904',
+                ticketName: '자유 클래스 8회',
+                category: '자유 클래스',
+                day: getTodayDayChar() === '월' ? '화' : getTodayDayChar(),
                 time: '14:00',
-                paid: true,
-                memo: '유럽 풍경 백드롭 나이프 작품 진행 중. 다음 시간 하늘 그라데이션 마무리 및 바니시 코팅 예정.',
-                history: [
-                    { session: 1, date: '2026-11-16', type: '출석' },
-                    { session: 2, date: '2026-11-23', type: '출석' },
-                    { session: 3, date: '2026-11-30', type: '출석' }
-                ]
+                remaining: 1,
+                total: 8,
+                memo: '아크릴 나이프 텍스처 백드롭 페인팅 진행중 · 다음 시간 마감 바니쉬 예정',
+                lastAttended: '2026-11-30',
+                attendedDates: ['2026-11-30']
             },
             {
-                id: 'stu-2',
-                name: '박지훈',
-                phone: '010-7392-1184',
-                classType: '정규 클래스',
-                medium: '유화 (Oil Painting)',
-                totalSessions: 8,
-                usedSessions: 5,
-                day: ACTIVE_TODAY_DAY,
+                id: 'st-2',
+                name: '박현우',
+                phone: '010-9103-7742',
+                ticketName: '기초 유화 5회',
+                category: '유화',
+                day: getTodayDayChar() === '월' ? '수' : getTodayDayChar(),
                 time: '19:30',
-                paid: true,
-                memo: '반려견 초상화 10호 캔버스 작업. 초벌 건조 완료되어 털 질감 디테일 묘사 단계.',
-                history: [
-                    { session: 1, date: '2026-11-02', type: '출석' },
-                    { session: 2, date: '2026-11-09', type: '출석' },
-                    { session: 3, date: '2026-11-16', type: '출석' },
-                    { session: 4, date: '2026-11-23', type: '출석' },
-                    { session: 5, date: '2026-11-30', type: '출석' }
-                ]
+                remaining: 4,
+                total: 5,
+                memo: '기초 유화 정물 구도 스케치 완료 · 린시드 오일 농도 조절 연습중',
+                lastAttended: '2026-12-01',
+                attendedDates: ['2026-12-01']
             },
             {
-                id: 'stu-3',
-                name: '최은정',
-                phone: '010-2910-5541',
-                classType: '디지털 드로잉',
-                medium: '아이패드 Procreate',
-                totalSessions: 4,
-                usedSessions: 3,
-                day: '수',
-                time: '19:30',
-                paid: true,
-                memo: '카페 디저트 일러스트 및 엽서 굿즈 패키지 제작. 레이어 마스크 활용 숙달됨.',
-                history: [
-                    { session: 1, date: '2026-11-11', type: '출석' },
-                    { session: 2, date: '2026-11-18', type: '출석' },
-                    { session: 3, date: '2026-11-25', type: '출석' }
-                ]
-            },
-            {
-                id: 'stu-4',
-                name: '김영숙',
-                phone: '010-6104-8829',
-                classType: '시니어 클래스',
-                medium: '수채화 · 색연필',
-                totalSessions: 4,
-                usedSessions: 2,
-                day: '목',
+                id: 'st-3',
+                name: '최수아',
+                phone: '010-3392-5108',
+                ticketName: '디지털 드로잉 6회',
+                category: '디지털 드로잉',
+                day: '토',
                 time: '11:00',
-                paid: true,
-                memo: '보태니컬 꽃 세밀화 작업 중. 손목 무리 없도록 50분 수업 후 10분 티타임 휴식.',
-                history: [
-                    { session: 1, date: '2026-11-19', type: '출석' },
-                    { session: 2, date: '2026-11-26', type: '출석' }
-                ]
+                remaining: 3,
+                total: 6,
+                memo: '프로크리에이트 패턴 디자인 및 굿즈 엽서 시안 작업중',
+                lastAttended: '2026-12-05',
+                attendedDates: ['2026-12-05']
             },
             {
-                id: 'stu-5',
-                name: '정하늘',
-                phone: '010-9540-3317',
-                classType: '원데이 워크숍',
-                medium: '미러아트 · 아크릴',
-                totalSessions: 1,
-                usedSessions: 0,
-                day: ACTIVE_TODAY_DAY,
-                time: '17:00',
-                paid: true,
-                memo: '웨이브 폼 거울 꾸미기 원데이 예약. 파스텔 옐로우 & 올리브 컬러 조색 희망.',
-                history: []
+                id: 'st-4',
+                name: '이정훈',
+                phone: '010-6754-8820',
+                ticketName: '기초 드로잉 4회',
+                category: '드로잉',
+                day: '금',
+                time: '14:00',
+                remaining: 1,
+                total: 4,
+                memo: '연필 소묘 기본 명암 단계 마무리 · 다음 회차 펜 드로잉 진입 예정',
+                lastAttended: '2026-12-04',
+                attendedDates: ['2026-12-04']
             },
             {
-                id: 'stu-6',
-                name: '이도현',
-                phone: '010-3381-7704',
-                classType: '다섯시 그림반상회',
-                medium: '오일파스텔',
-                totalSessions: 4,
-                usedSessions: 4,
+                id: 'st-5',
+                name: '정하은',
+                phone: '010-2287-4091',
+                ticketName: '중급 유화 5회',
+                category: '유화',
                 day: '일',
                 time: '17:00',
-                paid: false,
-                memo: '일요일 다섯시 그림반상회 고정 멤버. 4회권 모두 소진되어 재등록 안내 필요.',
-                history: [
-                    { session: 1, date: '2026-11-08', type: '출석' },
-                    { session: 2, date: '2026-11-15', type: '출석' },
-                    { session: 3, date: '2026-11-22', type: '출석' },
-                    { session: 4, date: '2026-11-29', type: '출석' }
-                ]
+                remaining: 2,
+                total: 5,
+                memo: '유화 인물 풍경 10호 캔버스 밑색 작업 완료 · 세부 묘사 진행중',
+                lastAttended: '2026-12-06',
+                attendedDates: ['2026-12-06']
             },
             {
-                id: 'stu-7',
-                name: '한소희',
-                phone: '010-8129-4402',
-                classType: '정규 클래스',
-                medium: '과슈 · 아크릴',
-                totalSessions: 8,
-                usedSessions: 7,
-                day: '토',
-                time: '14:00',
-                paid: true,
-                memo: '정물화 시리즈 2번째 작품 완성 단계. 8회권 중 잔여 1회 남음.',
-                history: [
-                    { session: 1, date: '2026-10-17', type: '출석' },
-                    { session: 2, date: '2026-10-24', type: '출석' },
-                    { session: 3, date: '2026-10-31', type: '출석' },
-                    { session: 4, date: '2026-11-07', type: '출석' },
-                    { session: 5, date: '2026-11-14', type: '출석' },
-                    { session: 6, date: '2026-11-21', type: '출석' },
-                    { session: 7, date: '2026-11-28', type: '출석' }
-                ]
+                id: 'st-6',
+                name: '송민재',
+                phone: '010-8140-6329',
+                ticketName: '자유 클래스 12회',
+                category: '자유 클래스',
+                day: '목',
+                time: '19:30',
+                remaining: 9,
+                total: 12,
+                memo: '수채화 어반드로잉 & 오일파스텔 풍경 시리즈 병행 작업',
+                lastAttended: '2026-12-03',
+                attendedDates: ['2026-12-03']
             }
         ];
 
-        let students = [];
-        let currentStudentFilter = 'all';
-        let currentDetailStudentId = null;
+        let state = {
+            students: [],
+            logs: [],
+            activeTab: 'dashboard',
+            categoryFilter: '전체',
+            searchQuery: ''
+        };
 
-        function loadStudents() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
                 try {
-                    students = JSON.parse(saved);
-                } catch (e) {
-                    students = JSON.parse(JSON.stringify(defaultStudents));
-                }
-            } else {
-                students = JSON.parse(JSON.stringify(defaultStudents));
-                saveStudents();
+                    const parsed = JSON.parse(raw);
+                    state.students = parsed.students || DEFAULT_STUDENTS;
+                    state.logs = parsed.logs || [];
+                    return;
+                } catch (e) {}
             }
+            state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+            state.logs = [
+                { id: 'lg-1', text: '정하은 수강생 출석 처리 (잔여 2회)', time: '어제 17:05' },
+                { id: 'lg-2', text: '최수아 수강생 출석 처리 (잔여 3회)', time: '12월 5일 11:02' }
+            ];
+            saveState();
         }
 
-        function saveStudents() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                students: state.students,
+                logs: state.logs
+            }));
         }
 
         function resetDemoData() {
-            students = JSON.parse(JSON.stringify(defaultStudents));
-            saveStudents();
+            if (!confirm('초기 샘플 수강생 데이터로 되돌리시겠습니까?')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            loadState();
             renderAll();
-            showToast('초기 샘플 수강생 데이터로 복원되었습니다.');
+            showToast('샘플 데이터로 초기화되었습니다.');
         }
 
-        // ============================================================
-        // 2. NAVIGATION & UI HELPERS
-        // ============================================================
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`view-${tabName}`);
-            if (target) target.classList.remove('hidden');
+        function addLog(text) {
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            state.logs.unshift({
+                id: 'lg-' + Date.now(),
+                text,
+                time: `오늘 ${timeStr}`
+            });
+            if (state.logs.length > 30) state.logs.pop();
+        }
 
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.add('bg-olive', 'text-white', 'font-semibold');
-                    btn.classList.remove('text-olive-light', 'hover:bg-ivory', 'font-medium');
-                } else {
-                    btn.classList.remove('bg-olive', 'text-white', 'font-semibold');
-                    btn.classList.add('text-olive-light', 'hover:bg-ivory', 'font-medium');
-                }
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            el.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.add('translate-y-16', 'opacity-0');
+            }, 2600);
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const titles = {
+                dashboard: '오늘의 아틀리에 현황',
+                students: '수강생 명단 · 작품 진도',
+                tickets: '수강권 · 회차 관리',
+                schedule: '주간 시간표 · 정원 현황'
+            };
+            document.getElementById('page-title').textContent = titles[tabName];
+
+            ['dashboard', 'students', 'tickets', 'schedule'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
             });
 
-            const titles = {
-                dashboard: '대시보드',
-                students: '수강생 명단',
-                attendance: '출석 및 회차 관리',
-                passes: '수강권 · 결제 관리',
-                schedule: '클래스 일정표'
-            };
-            document.getElementById('page-title').textContent = titles[tabName] || '대시보드';
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                btn.classList.toggle('tab-active', isTarget);
+                btn.classList.toggle('tab-inactive', !isTarget);
+            });
 
-            // Close mobile sidebar if open
             const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
             if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
-                toggleMobileSidebar();
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
             }
 
             renderAll();
@@ -820,463 +666,358 @@
             backdrop.classList.toggle('hidden');
         }
 
-        let toastTimer;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-2');
-            }, 2800);
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            renderAll();
         }
 
-        function copyTextSafe(text, successMsg) {
-            const el = document.createElement('textarea');
-            el.value = text;
-            el.style.position = 'fixed';
-            el.style.opacity = '0';
-            document.body.appendChild(el);
-            el.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg);
-            } catch (e) {
-                showToast('복사에 실패했습니다.');
+        function setCategoryFilter(cat) {
+            state.categoryFilter = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const active = btn.dataset.cat === cat;
+                btn.className = active
+                    ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-olive text-ivory'
+                    : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep';
+            });
+            renderStudents();
+        }
+
+        function checkInStudent(studentId) {
+            const st = state.students.find(s => s.id === studentId);
+            if (!st) return;
+
+            const today = getTodayStr();
+            if (st.attendedDates && st.attendedDates.includes(today)) {
+                showToast(`${st.name} 수강생은 오늘 이미 출석 처리되었습니다.`);
+                return;
             }
-            document.body.removeChild(el);
-        }
-
-        function getTodayFormatted() {
-            const y = TODAY_OBJ.getFullYear();
-            const m = String(TODAY_OBJ.getMonth() + 1).padStart(2, '0');
-            const d = String(TODAY_OBJ.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function handleGlobalSearch(val) {
-            if (!val.trim()) return;
-            switchTab('students');
-            const stuInput = document.getElementById('student-search-input');
-            stuInput.value = val;
-            renderStudentList();
-        }
-
-        // ============================================================
-        // 3. CORE BUSINESS LOGIC (ATTENDANCE, RENEWAL, KAKAO COPY)
-        // ============================================================
-        function checkInStudent(studentId, type = '출석') {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu) return;
-
-            const remaining = stu.totalSessions - stu.usedSessions;
-            if (remaining <= 0) {
-                showToast(`${stu.name} 수강생의 잔여 회차가 0회입니다. 수강권을 연장해 주세요.`);
+            if (st.remaining <= 0) {
+                showToast(`${st.name} 수강생의 잔여 회차가 0회입니다. 먼저 수강권을 연장해 주세요.`);
                 return;
             }
 
-            stu.usedSessions += 1;
-            const todayStr = getTodayFormatted();
-            stu.history.push({
-                session: stu.usedSessions,
-                date: todayStr,
-                type: type
+            st.remaining -= 1;
+            st.lastAttended = today;
+            if (!st.attendedDates) st.attendedDates = [];
+            st.attendedDates.push(today);
+
+            addLog(`${st.name} 수강생 출석 완료 (잔여 ${st.remaining}회)`);
+            saveState();
+            renderAll();
+            showToast(`${st.name}님 출석 처리 완료 (잔여 ${st.remaining}회)`);
+        }
+
+        function undoCheckInToday(studentId) {
+            const st = state.students.find(s => s.id === studentId);
+            if (!st) return;
+            const today = getTodayStr();
+            if (!st.attendedDates || !st.attendedDates.includes(today)) return;
+
+            st.attendedDates = st.attendedDates.filter(d => d !== today);
+            st.remaining = Math.min(st.total, st.remaining + 1);
+            addLog(`${st.name} 수강생 오늘 출석 취소 (잔여 ${st.remaining}회 복구)`);
+            saveState();
+            renderAll();
+            showToast(`${st.name}님 오늘 출석이 취소되었습니다.`);
+        }
+
+        function extendSessions(studentId, addCount) {
+            const st = state.students.find(s => s.id === studentId);
+            if (!st) return;
+            st.remaining += addCount;
+            st.total += addCount;
+            addLog(`${st.name} 수강권 +${addCount}회 연장 (총 잔여 ${st.remaining}회)`);
+            saveState();
+            renderAll();
+            showToast(`${st.name}님 수강권 ${addCount}회 연장 완료!`);
+        }
+
+        function copyRenewalNotice(studentId) {
+            const st = state.students.find(s => s.id === studentId);
+            if (!st) return;
+            const text = `[오워아트스튜디오] 안녕하세요 ${st.name}님 :) 현재 수강 중이신 '${st.ticketName}' 회차가 ${st.remaining}회 남았습니다. 다음 달에도 원하시는 요일/시간대(${st.day}요일 ${st.time}) 좌석 유지를 원하시면 편하실 때 말씀해 주세요!`;
+            navigator.clipboard?.writeText(text).then(() => {
+                showToast(`${st.name}님 재등록 안내 문구가 복사되었습니다.`);
+            }).catch(() => {
+                alert(text);
             });
-
-            saveStudents();
-            renderAll();
-            if (currentDetailStudentId === studentId) {
-                openStudentDetail(studentId);
-            }
-
-            const newRemaining = stu.totalSessions - stu.usedSessions;
-            showToast(`${stu.name}님 ${type} 처리되었습니다 (잔여 ${newRemaining}회)`);
         }
 
-        function recordMakeupExcuse(studentId) {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu) return;
-            const todayStr = getTodayFormatted();
-            stu.history.push({
-                session: stu.usedSessions,
-                date: todayStr,
-                type: '결석/보강예정'
+        function getFilteredStudents() {
+            return state.students.filter(st => {
+                if (!state.searchQuery) return true;
+                const q = state.searchQuery;
+                return (
+                    st.name.toLowerCase().includes(q) ||
+                    (st.ticketName && st.ticketName.toLowerCase().includes(q)) ||
+                    st.category.toLowerCase().includes(q) ||
+                    (st.memo && st.memo.toLowerCase().includes(q))
+                );
             });
-            saveStudents();
-            renderAll();
-            showToast(`${stu.name}님 보강/결석 기록이 저장되었습니다 (회차 미차감)`);
         }
 
-        function undoLastAttendance(studentId) {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu || stu.history.length === 0) {
-                showToast('취소할 출석 기록이 없습니다.');
-                return;
-            }
-
-            const lastLog = stu.history.pop();
-            if (lastLog.type === '출석' && stu.usedSessions > 0) {
-                stu.usedSessions -= 1;
-            }
-
-            saveStudents();
-            renderAll();
-            if (currentDetailStudentId === studentId) {
-                openStudentDetail(studentId);
-            }
-            showToast(`${stu.name}님의 직전 기록이 취소되었습니다.`);
-        }
-
-        function renewStudentPass(studentId, addCount) {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu) return;
-
-            stu.totalSessions += addCount;
-            stu.paid = true;
-            saveStudents();
-            renderAll();
-            if (currentDetailStudentId === studentId) {
-                openStudentDetail(studentId);
-            }
-            showToast(`${stu.name}님 수강권 +${addCount}회 연장되었습니다.`);
-        }
-
-        function renewCurrentStudent(addCount) {
-            if (currentDetailStudentId) {
-                renewStudentPass(currentDetailStudentId, addCount);
-            }
-        }
-
-        function copyRenewalNoticeById(studentId) {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu) return;
-            const remaining = stu.totalSessions - stu.usedSessions;
-            const msg = `[오워아트스튜디오] 안녕하세요, ${stu.name}님 😊\n현재 수강 중이신 '${stu.classType}' 회차가 ${remaining}회 남아 안내드립니다.\n다음 달에도 원하시는 요일(${stu.day}요일 ${stu.time}) 자리를 우선 배정해 드릴 수 있도록 연장 희망 여부를 알려주시면 감사하겠습니다! 🌿`;
-            copyTextSafe(msg, '재등록 안내 문구가 복사되었습니다.');
-        }
-
-        // ============================================================
-        // 4. RENDERING VIEWS
-        // ============================================================
         function renderAll() {
-            updateCountersAndKPIs();
-            renderDashboardWidgets();
-            renderStudentList();
-            renderAttendanceTracker();
-            renderPassesTable();
-            renderWeeklyTimetable();
+            const now = new Date();
+            const dayChar = DAYS_KO[now.getDay()];
+            document.getElementById('current-date-label').textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${dayChar}요일)`;
+            document.getElementById('today-day-badge').textContent = `${dayChar}요일 수업`;
+
+            const total = state.students.length;
+            const todayStudents = state.students.filter(s => s.day === dayChar);
+            const todayStr = getTodayStr();
+            const todayAttended = todayStudents.filter(s => s.attendedDates && s.attendedDates.includes(todayStr)).length;
+            const expiringStudents = state.students.filter(s => s.remaining <= 1);
+            const monthAttendance = state.students.reduce((acc, s) => acc + (s.attendedDates ? s.attendedDates.length : 0), 0);
+
+            document.getElementById('kpi-total-students').textContent = total;
+            document.getElementById('sidebar-student-count').textContent = total;
+            document.getElementById('kpi-today-count').textContent = todayStudents.length;
+            document.getElementById('kpi-today-attended').textContent = `출석 완료 ${todayAttended}명`;
+            document.getElementById('kpi-expiring-count').textContent = expiringStudents.length;
+            document.getElementById('kpi-month-attendance').textContent = monthAttendance;
+
+            const alertBadge = document.getElementById('sidebar-alert-badge');
+            if (expiringStudents.length > 0) {
+                alertBadge.textContent = expiringStudents.length;
+                alertBadge.classList.remove('hidden');
+            } else {
+                alertBadge.classList.add('hidden');
+            }
+
+            renderDashboard();
+            renderStudents();
+            renderTickets();
+            renderSchedule();
             lucide.createIcons();
         }
 
-        function updateCountersAndKPIs() {
-            const totalCount = students.length;
-            const todayStudents = students.filter(s => s.day === ACTIVE_TODAY_DAY);
-            const todayStr = getTodayFormatted();
-            const todayCheckedCount = todayStudents.filter(s => 
-                s.history.some(h => h.date === todayStr)
-            ).length;
+        function renderDashboard() {
+            const dayChar = getTodayDayChar();
+            const todayStr = getTodayStr();
+            const filterMode = document.getElementById('day-filter-select').value;
 
-            const expiringStudents = students.filter(s => (s.totalSessions - s.usedSessions) <= 1);
+            let list = getFilteredStudents();
+            if (filterMode === 'TODAY') {
+                list = list.filter(s => s.day === dayChar);
+            }
+            list.sort((a, b) => a.time.localeCompare(b.time));
 
-            document.getElementById('nav-student-count').textContent = totalCount;
-            document.getElementById('nav-expiry-badge').textContent = expiringStudents.length;
-
-            document.getElementById('kpi-total').textContent = `${totalCount}명`;
-            document.getElementById('kpi-today').textContent = `${todayStudents.length}명`;
-            document.getElementById('kpi-today-done').textContent = `출석/기록 완료 ${todayCheckedCount}명`;
-            document.getElementById('kpi-expiring').textContent = `${expiringStudents.length}명`;
-            document.getElementById('today-day-badge').textContent = `${ACTIVE_TODAY_DAY}요일 수업 (${todayStudents.length}명)`;
-            document.getElementById('current-date-label').textContent = `${getTodayFormatted()} (${ACTUAL_DAY_KOR}요일) · 오워아트스튜디오`;
-        }
-
-        function renderDashboardWidgets() {
-            // 1. Today's Check-in Widget
-            const todayListEl = document.getElementById('today-checkin-list');
-            const todayStudents = students.filter(s => s.day === ACTIVE_TODAY_DAY)
-                .sort((a, b) => a.time.localeCompare(b.time));
-            const todayStr = getTodayFormatted();
-
-            if (todayStudents.length === 0) {
-                todayListEl.innerHTML = `<div class="p-8 text-center text-xs text-olive-muted">오늘 예정된 수업 수강생이 없습니다.</div>`;
+            const container = document.getElementById('today-attendance-list');
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="p-10 text-center">
+                        <p class="text-sm font-medium text-olive">해당 조건의 예정된 수업 수강생이 없습니다.</p>
+                        <p class="text-xs text-olive-muted mt-1">우측 상단 필터를 '전체 요일 수강생 보기'로 바꾸거나 신규 수강생을 등록해 보세요.</p>
+                    </div>
+                `;
             } else {
-                todayListEl.innerHTML = todayStudents.map(stu => {
-                    const remaining = stu.totalSessions - stu.usedSessions;
-                    const isCheckedToday = stu.history.some(h => h.date === todayStr && h.type === '출석');
-                    const isLow = remaining <= 1;
-
+                container.innerHTML = list.map(st => {
+                    const isAttendedToday = st.attendedDates && st.attendedDates.includes(todayStr);
+                    const isLow = st.remaining <= 1;
+                    const ticketLabel = st.ticketName || st.category;
                     return `
                         <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-ivory/60 transition-colors">
-                            <div class="flex items-start gap-3">
-                                <span class="px-2.5 py-1 rounded-lg bg-ivory-deep text-olive font-bold text-xs shrink-0 mt-0.5">
-                                    ${stu.time}
-                                </span>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <button onclick="openStudentDetail('${stu.id}')" class="text-sm font-bold text-olive hover:text-mustard transition-colors">
-                                            ${stu.name}
-                                        </button>
-                                        <span class="text-[11px] px-2 py-0.5 rounded bg-olive-pale text-olive font-medium">${stu.classType}</span>
-                                        <span class="text-[11px] px-2 py-0.5 rounded font-semibold ${isLow ? 'bg-mustard text-white' : 'bg-ivory-deep text-olive-light'}">
-                                            잔여 ${remaining}회
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <div class="px-2.5 py-1.5 rounded-xl bg-ivory-deep text-olive font-bold text-xs text-center shrink-0">
+                                    <div>${st.day}</div>
+                                    <div class="text-[11px] font-medium text-olive-muted">${st.time}</div>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-bold text-sm text-charcoal">${st.name}</span>
+                                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-medium">${ticketLabel}</span>
+                                        <span class="text-[11px] px-2 py-0.5 rounded-md font-semibold ${isLow ? 'bg-mustard-pale text-mustard-dark' : 'bg-ivory-deep text-olive-muted'}">
+                                            잔여 ${st.remaining}/${st.total}회
                                         </span>
                                     </div>
-                                    <p class="text-xs text-olive-muted mt-1 line-clamp-1">${stu.medium} · ${stu.memo}</p>
+                                    <p class="text-xs text-olive-muted mt-1 truncate">${st.memo || '등록된 작품 메모가 없습니다.'}</p>
                                 </div>
                             </div>
-
                             <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                                ${isCheckedToday ? `
-                                    <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1">
-                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>출석 완료
-                                    </span>
+                                <button onclick="openEditStudentModal('${st.id}')" class="p-2 rounded-lg border border-sand text-olive-muted hover:text-olive hover:bg-ivory" title="상세 · 메모 수정">
+                                    <i data-lucide="file-edit" class="w-4 h-4"></i>
+                                </button>
+                                ${isAttendedToday ? `
+                                    <button onclick="undoCheckInToday('${st.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-100">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                        <span>출석 완료 (취소)</span>
+                                    </button>
                                 ` : `
-                                    <button onclick="checkInStudent('${stu.id}', '출석')" class="px-3 py-1.5 rounded-lg bg-olive hover:bg-olive-light text-white text-xs font-semibold transition-all">
-                                        출석 처리 (-1회)
+                                    <button onclick="checkInStudent('${st.id}')" class="px-3.5 py-2 rounded-xl bg-olive hover:bg-olive-light text-ivory text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                                        <i data-lucide="check-circle" class="w-3.5 h-3.5 text-mustard-light"></i>
+                                        <span>출석 처리 (-1회)</span>
                                     </button>
                                 `}
-                                <button onclick="recordMakeupExcuse('${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-sand hover:bg-ivory-deep text-olive-light text-xs font-medium transition-all">
-                                    보강/결석
-                                </button>
                             </div>
                         </div>
                     `;
                 }).join('');
             }
 
-            // 2. Expiry Alert List
-            const expiryListEl = document.getElementById('expiry-alert-list');
-            const expiringStudents = students.filter(s => (s.totalSessions - s.usedSessions) <= 1)
-                .sort((a, b) => (a.totalSessions - a.usedSessions) - (b.totalSessions - b.usedSessions));
-
-            if (expiringStudents.length === 0) {
-                expiryListEl.innerHTML = `<div class="p-8 text-center text-xs text-olive-muted">잔여 1회 이하 만료 임박 수강생이 없습니다.</div>`;
+            // Renewal Alerts
+            const expiring = state.students.filter(s => s.remaining <= 1);
+            const alertContainer = document.getElementById('renewal-alert-list');
+            if (expiring.length === 0) {
+                alertContainer.innerHTML = `<p class="text-xs text-olive-muted text-center py-4">현재 잔여 1회 이하 수강생이 없습니다.</p>`;
             } else {
-                expiryListEl.innerHTML = expiringStudents.map(stu => {
-                    const remaining = stu.totalSessions - stu.usedSessions;
-                    return `
-                        <div class="p-4 flex items-center justify-between gap-3 hover:bg-mustard-pale/30 transition-colors">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="openStudentDetail('${stu.id}')" class="text-sm font-bold text-olive hover:underline">
-                                        ${stu.name}
-                                    </button>
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${remaining === 0 ? 'bg-red-100 text-red-700' : 'bg-mustard text-white'}">
-                                        잔여 ${remaining}회
-                                    </span>
-                                </div>
-                                <p class="text-xs text-olive-muted mt-1">${stu.classType} · 매주 ${stu.day}요일 ${stu.time}</p>
+                alertContainer.innerHTML = expiring.map(st => `
+                    <div class="p-3 rounded-xl bg-ivory border border-mustard/30 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-charcoal">${st.name}</span>
+                                <span class="text-[11px] font-bold text-mustard-dark">잔여 ${st.remaining}회</span>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="copyRenewalNoticeById('${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-mustard-pale border border-mustard-border hover:bg-mustard hover:text-white text-olive text-xs font-semibold transition-all flex items-center gap-1" title="재등록 안내 카톡 문구 복사">
-                                    <i data-lucide="copy" class="w-3 h-3"></i>
-                                    <span>안내 복사</span>
-                                </button>
-                                <button onclick="renewStudentPass('${stu.id}', 4)" class="px-2.5 py-1.5 rounded-lg bg-olive text-white text-xs font-semibold hover:bg-olive-light transition-all">
-                                    +4회
-                                </button>
-                            </div>
+                            <p class="text-[11px] text-olive-muted truncate">${st.ticketName || st.category} · ${st.day} ${st.time}</p>
                         </div>
-                    `;
-                }).join('');
+                        <button onclick="copyRenewalNotice('${st.id}')" class="px-2.5 py-1.5 rounded-lg bg-mustard text-white text-[11px] font-semibold hover:bg-mustard-dark shrink-0">
+                            안내 복사
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Recent Logs
+            const logContainer = document.getElementById('recent-logs-list');
+            if (state.logs.length === 0) {
+                logContainer.innerHTML = `<p class="text-xs text-olive-muted text-center py-4">아직 기록된 활동이 없습니다.</p>`;
+            } else {
+                logContainer.innerHTML = state.logs.map(lg => `
+                    <div class="flex items-start justify-between gap-2 text-xs border-b border-sand/50 pb-2 last:border-0 last:pb-0">
+                        <span class="text-charcoal leading-relaxed">${lg.text}</span>
+                        <span class="text-[10px] text-olive-muted shrink-0 mt-0.5">${lg.time}</span>
+                    </div>
+                `).join('');
             }
         }
 
-        function setStudentFilter(category, btn) {
-            currentStudentFilter = category;
-            document.querySelectorAll('.stu-filter-btn').forEach(b => {
-                b.classList.remove('bg-olive', 'text-white', 'font-semibold');
-                b.classList.add('bg-ivory', 'text-olive-light', 'font-medium');
-            });
-            btn.classList.remove('bg-ivory', 'text-olive-light', 'font-medium');
-            btn.classList.add('bg-olive', 'text-white', 'font-semibold');
-            renderStudentList();
-        }
+        function renderStudents() {
+            const statusFilter = document.getElementById('status-filter').value;
+            let list = getFilteredStudents();
 
-        function renderStudentList() {
-            const grid = document.getElementById('student-cards-grid');
-            const query = (document.getElementById('student-search-input')?.value || '').trim().toLowerCase();
+            if (state.categoryFilter !== '전체') {
+                list = list.filter(s => s.category === state.categoryFilter);
+            }
+            if (statusFilter === 'LOW') {
+                list = list.filter(s => s.remaining <= 1);
+            } else if (statusFilter === 'ACTIVE') {
+                list = list.filter(s => s.remaining >= 2);
+            }
 
-            const filtered = students.filter(stu => {
-                const matchCat = currentStudentFilter === 'all' || stu.classType === currentStudentFilter;
-                const matchQuery = !query || 
-                    stu.name.toLowerCase().includes(query) || 
-                    stu.phone.includes(query) || 
-                    stu.medium.toLowerCase().includes(query);
-                return matchCat && matchQuery;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-ivory-surface p-10 rounded-xl border border-sand text-center text-sm text-olive-muted">조건에 맞는 수강생이 없습니다.</div>`;
+            const grid = document.getElementById('students-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-ivory-surface rounded-2xl border border-sand p-12 text-center text-sm text-olive-muted">조건에 맞는 수강생이 없습니다.</div>`;
                 return;
             }
 
-            grid.innerHTML = filtered.map(stu => {
-                const remaining = stu.totalSessions - stu.usedSessions;
-                const isLow = remaining <= 1;
-                const pct = Math.min(100, Math.round((stu.usedSessions / stu.totalSessions) * 100));
-
+            grid.innerHTML = list.map(st => {
+                const ratio = st.total > 0 ? Math.min(100, Math.round((st.remaining / st.total) * 100)) : 0;
+                const isLow = st.remaining <= 1;
+                const ticketLabel = st.ticketName || st.category;
                 return `
-                    <div class="bg-ivory-surface rounded-xl border ${isLow ? 'border-mustard-border' : 'border-sand'} p-5 flex flex-col justify-between hover:shadow-xs transition-all">
+                    <div class="bg-ivory-surface rounded-2xl border ${isLow ? 'border-mustard/60' : 'border-sand'} p-5 shadow-card flex flex-col justify-between">
                         <div>
-                            <!-- Card Header -->
-                            <div class="flex items-start justify-between gap-2 mb-3">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 rounded-xl bg-olive-pale text-olive font-bold flex items-center justify-center text-sm">
-                                        ${stu.name.charAt(0)}
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="text-base font-bold text-charcoal">${st.name}</h4>
+                                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold">${ticketLabel}</span>
                                     </div>
-                                    <div>
-                                        <h4 class="text-base font-bold text-olive">${stu.name}</h4>
-                                        <p class="text-xs text-olive-muted">${stu.phone}</p>
-                                    </div>
+                                    <p class="text-xs text-olive-muted mt-1">매주 ${st.day}요일 ${st.time} · ${st.phone || '연락처 미등록'}</p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isLow ? 'bg-mustard text-white' : 'bg-olive-pale text-olive'}">
-                                    잔여 ${remaining}회
-                                </span>
-                            </div>
-
-                            <!-- Tags -->
-                            <div class="flex flex-wrap gap-1.5 mb-3">
-                                <span class="px-2 py-0.5 rounded bg-ivory-deep text-olive text-xs font-medium">${stu.classType}</span>
-                                <span class="px-2 py-0.5 rounded bg-ivory border border-sand text-olive-light text-xs">${stu.day}요일 ${stu.time}</span>
-                                <span class="px-2 py-0.5 rounded bg-ivory border border-sand text-olive-light text-xs">${stu.medium}</span>
-                            </div>
-
-                            <!-- Session Progress -->
-                            <div class="mb-3">
-                                <div class="flex justify-between text-[11px] text-olive-muted mb-1">
-                                    <span>진행 회차 (${stu.usedSessions} / ${stu.totalSessions}회)</span>
-                                    <span>${pct}%</span>
-                                </div>
-                                <div class="w-full h-1.5 bg-ivory-deep rounded-full overflow-hidden">
-                                    <div class="h-full ${isLow ? 'bg-mustard' : 'bg-olive'} rounded-full" style="width: ${pct}%"></div>
-                                </div>
-                            </div>
-
-                            <!-- Memo Preview -->
-                            <div class="p-3 rounded-lg bg-ivory text-xs text-olive-light leading-relaxed mb-4 line-clamp-2">
-                                ${stu.memo || '작성된 강사 메모가 없습니다.'}
-                            </div>
-                        </div>
-
-                        <!-- Card Actions -->
-                        <div class="pt-3 border-t border-sand/70 flex items-center justify-between gap-2">
-                            <button onclick="openStudentDetail('${stu.id}')" class="flex-1 py-2 px-3 rounded-lg bg-ivory hover:bg-ivory-deep border border-sand text-xs font-semibold text-olive transition-all">
-                                상세 · 진도 메모
-                            </button>
-                            <button onclick="checkInStudent('${stu.id}', '출석')" class="py-2 px-3 rounded-lg bg-olive hover:bg-olive-light text-white text-xs font-semibold transition-all">
-                                출석 차감
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderAttendanceTracker() {
-            const container = document.getElementById('attendance-tracker-list');
-            container.innerHTML = students.map(stu => {
-                const remaining = stu.totalSessions - stu.usedSessions;
-                const isLow = remaining <= 1;
-
-                // Generate visual stamp badges for each session slot
-                let stampsHtml = '';
-                for (let i = 1; i <= stu.totalSessions; i++) {
-                    const log = stu.history.find(h => h.session === i && h.type === '출석');
-                    if (log) {
-                        stampsHtml += `
-                            <div class="px-2.5 py-1.5 rounded-lg bg-olive text-white text-xs flex flex-col items-center min-w-[68px]">
-                                <span class="font-bold">${i}회차 ✓</span>
-                                <span class="text-[10px] text-ivory/80">${log.date.slice(5)}</span>
-                            </div>
-                        `;
-                    } else {
-                        stampsHtml += `
-                            <div class="px-2.5 py-1.5 rounded-lg bg-mustard-pale/50 border border-dashed border-mustard-border text-olive-muted text-xs flex flex-col items-center min-w-[68px]">
-                                <span class="font-medium">${i}회차</span>
-                                <span class="text-[10px]">예정</span>
-                            </div>
-                        `;
-                    }
-                }
-
-                return `
-                    <div class="bg-ivory-surface rounded-xl border border-sand p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div class="min-w-[210px]">
-                            <div class="flex items-center gap-2">
-                                <button onclick="openStudentDetail('${stu.id}')" class="text-sm font-bold text-olive hover:text-mustard">
-                                    ${stu.name}
+                                <button onclick="openEditStudentModal('${st.id}')" class="p-1.5 rounded-lg text-olive-muted hover:bg-ivory-deep hover:text-olive">
+                                    <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                                 </button>
-                                <span class="text-xs px-2 py-0.5 rounded bg-ivory-deep text-olive-light">${stu.classType}</span>
                             </div>
-                            <p class="text-xs text-olive-muted mt-1">
-                                ${stu.day}요일 ${stu.time} · <strong class="${isLow ? 'text-mustard' : 'text-olive'}">잔여 ${remaining}회</strong> (${stu.usedSessions}/${stu.totalSessions}회)
-                            </p>
+
+                            <!-- Session Progress Bar -->
+                            <div class="mt-4">
+                                <div class="flex items-center justify-between text-xs mb-1.5">
+                                    <span class="text-olive-muted font-medium">잔여 회차</span>
+                                    <span class="font-bold ${isLow ? 'text-mustard-dark' : 'text-olive'}">${st.remaining}회 / 총 ${st.total}회</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-ivory-deep overflow-hidden">
+                                    <div class="h-full rounded-full ${isLow ? 'bg-mustard' : 'bg-olive'}" style="width: ${ratio}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Artwork Progress Memo -->
+                            <div class="mt-4 p-3 rounded-xl bg-ivory text-xs text-charcoal/90 leading-relaxed min-h-[56px]">
+                                <span class="text-[10px] font-semibold text-olive-muted block mb-0.5">진행 작품 · 메모</span>
+                                ${st.memo || '메모 없음'}
+                            </div>
                         </div>
 
-                        <!-- Stamps Strip -->
-                        <div class="flex items-center gap-2 overflow-x-auto py-1 flex-1">
-                            ${stampsHtml}
-                        </div>
-
-                        <!-- Controls -->
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="checkInStudent('${stu.id}', '출석')" class="px-3 py-2 rounded-lg bg-olive hover:bg-olive-light text-white text-xs font-semibold transition-all">
-                                + 출석 체크
-                            </button>
-                            <button onclick="undoLastAttendance('${stu.id}')" class="px-2.5 py-2 rounded-lg bg-ivory hover:bg-ivory-deep border border-sand text-olive-light text-xs font-medium transition-all" title="직전 출석 취소">
-                                취소
-                            </button>
+                        <div class="mt-4 pt-3 border-t border-sand/70 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-olive-muted">최근 출석: ${st.lastAttended || '-'}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="checkInStudent('${st.id}')" class="px-3 py-1.5 rounded-lg bg-olive text-ivory text-xs font-semibold hover:bg-olive-light">
+                                    출석 (-1)
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderPassesTable() {
-            const tbody = document.getElementById('passes-table-body');
-            const sorted = [...students].sort((a, b) => (a.totalSessions - a.usedSessions) - (b.totalSessions - b.usedSessions));
+        function renderTickets() {
+            // 1. 수강권 카탈로그 카드 렌더링
+            const catalogGrid = document.getElementById('ticket-catalog-grid');
+            const groups = [
+                { title: '자유 클래스', items: ['자유 클래스 4회', '자유 클래스 8회', '자유 클래스 12회'] },
+                { title: '드로잉 클래스', items: ['기초 드로잉 4회', '중급 드로잉 4회', '상급 드로잉 4회'] },
+                { title: '유화 클래스', items: ['기초 유화 5회', '중급 유화 5회', '상급 유화 5회'] },
+                { title: '디지털 드로잉', items: ['디지털 드로잉 4회', '디지털 드로잉 6회'] }
+            ];
 
-            tbody.innerHTML = sorted.map(stu => {
-                const remaining = stu.totalSessions - stu.usedSessions;
-                const isLow = remaining <= 1;
+            catalogGrid.innerHTML = groups.map(grp => `
+                <div class="p-3.5 rounded-xl bg-ivory border border-sand/80">
+                    <div class="text-xs font-bold text-olive mb-2 pb-1.5 border-b border-sand/60">${grp.title}</div>
+                    <div class="space-y-1.5">
+                        ${grp.items.map(itemName => {
+                            const count = state.students.filter(s => s.ticketName === itemName).length;
+                            return `
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-charcoal font-medium">${itemName}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full ${count > 0 ? 'bg-olive-pale text-olive font-semibold' : 'bg-ivory-deep text-olive-muted'}">${count}명</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. 수강생별 회차 및 연장 테이블 렌더링
+            const sorted = [...getFilteredStudents()].sort((a, b) => a.remaining - b.remaining);
+            const tbody = document.getElementById('tickets-table-body');
+
+            tbody.innerHTML = sorted.map(st => {
+                const isLow = st.remaining <= 1;
+                const ticketLabel = st.ticketName || st.category;
+                const matchedPlan = TICKET_PLANS.find(p => p.name === ticketLabel);
+                const renewUnit = matchedPlan ? matchedPlan.sessions : 4;
 
                 return `
-                    <tr class="hover:bg-ivory/50 transition-colors">
+                    <tr class="hover:bg-ivory/60">
                         <td class="py-3.5 px-4">
-                            <button onclick="openStudentDetail('${stu.id}')" class="font-bold text-olive hover:underline">${stu.name}</button>
-                            <div class="text-[11px] text-olive-muted">${stu.phone}</div>
+                            <div class="font-bold text-charcoal">${st.name}</div>
+                            <div class="text-[11px] text-olive-muted">${st.day}요일 ${st.time}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-medium text-olive">${stu.classType}</div>
-                            <div class="text-[11px] text-olive-muted">${stu.medium} (${stu.day} ${stu.time})</div>
+                            <span class="text-xs px-2.5 py-1 rounded-md bg-olive-pale text-olive font-medium">${ticketLabel}</span>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${isLow ? 'bg-mustard text-white' : 'bg-olive-pale text-olive'}">
-                                    잔여 ${remaining}회
-                                </span>
-                                <span class="text-xs text-olive-muted">(총 ${stu.totalSessions}회권)</span>
-                            </div>
+                            <span class="font-bold ${isLow ? 'text-mustard-dark' : 'text-olive'}">${st.remaining}회</span>
+                            <span class="text-xs text-olive-muted"> / ${st.total}회</span>
                         </td>
-                        <td class="py-3.5 px-4">
-                            ${remaining === 0 
-                                ? '<span class="px-2 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold">만료 · 재결제 대기</span>'
-                                : '<span class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold">결제 완료</span>'
-                            }
-                        </td>
+                        <td class="py-3.5 px-4 text-xs text-olive-muted">${st.lastAttended || '-'}</td>
                         <td class="py-3.5 px-4 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="copyRenewalNoticeById('${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-mustard-pale border border-mustard-border text-olive text-xs font-semibold hover:bg-mustard hover:text-white transition-all">
-                                    안내 카톡 복사
+                            <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                                <button onclick="extendSessions('${st.id}', ${renewUnit})" class="px-2.5 py-1.5 rounded-lg bg-olive text-ivory text-xs font-semibold hover:bg-olive-light">
+                                    +${renewUnit}회 연장
                                 </button>
-                                <button onclick="renewStudentPass('${stu.id}', 4)" class="px-2.5 py-1.5 rounded-lg bg-olive text-white text-xs font-semibold hover:bg-olive-light transition-all">
-                                    +4회 연장
-                                </button>
-                                <button onclick="renewStudentPass('${stu.id}', 8)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-sand text-olive text-xs font-semibold hover:bg-ivory-deep transition-all">
-                                    +8회
+                                <button onclick="copyRenewalNotice('${st.id}')" class="px-2.5 py-1.5 rounded-lg bg-mustard-pale text-mustard-dark text-xs font-semibold hover:bg-mustard hover:text-white">
+                                    안내 복사
                                 </button>
                             </div>
                         </td>
@@ -1285,181 +1026,159 @@
             }).join('');
         }
 
-        function renderWeeklyTimetable() {
-            const container = document.getElementById('weekly-timetable-grid');
-            const scheduleDays = ['화', '수', '목', '금', '토', '일'];
-            const defaultSlots = ['11:00', '14:00', '17:00', '19:30'];
+        function renderSchedule() {
+            const studioDays = ['화', '수', '목', '금', '토', '일'];
+            const timeSlots = ['11:00', '14:00', '17:00', '19:30'];
+            const grid = document.getElementById('weekly-schedule-grid');
 
-            container.innerHTML = scheduleDays.map(day => {
-                const dayStudents = students.filter(s => s.day === day);
-                const isToday = day === ACTIVE_TODAY_DAY;
-
-                const slotsHtml = defaultSlots.map(slotTime => {
-                    const slotStudents = dayStudents.filter(s => s.time === slotTime);
-                    const isGathering = (day === '일' && slotTime === '17:00');
-
-                    return `
-                        <div class="p-3 rounded-xl ${isGathering ? 'bg-mustard-pale/70 border border-mustard-border' : 'bg-ivory border border-sand/70'}">
-                            <div class="flex items-center justify-between mb-2">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-bold text-olive">${slotTime}</span>
-                                    ${isGathering ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-mustard text-white font-bold">다섯시 그림반상회</span>' : ''}
-                                </div>
-                                <span class="text-[11px] font-semibold ${slotStudents.length >= 6 ? 'text-red-600' : 'text-olive-muted'}">
-                                    ${slotStudents.length} / 6명
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 min-h-[26px]">
-                                ${slotStudents.length === 0 
-                                    ? '<span class="text-[11px] text-olive-muted/60">예약 가능 타임</span>'
-                                    : slotStudents.map(s => `
-                                        <button onclick="openStudentDetail('${s.id}')" class="px-2.5 py-1 rounded-lg bg-ivory-surface border border-sand hover:border-olive text-xs font-medium text-olive flex items-center gap-1 transition-all">
-                                            <span>${s.name}</span>
-                                            <span class="text-[10px] text-olive-muted">(${s.totalSessions - s.usedSessions}회)</span>
-                                        </button>
-                                    `).join('')
-                                }
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
+            grid.innerHTML = studioDays.map(day => {
+                const dayStudents = state.students.filter(s => s.day === day);
                 return `
-                    <div class="bg-ivory-surface rounded-xl border ${isToday ? 'border-olive ring-1 ring-olive/20' : 'border-sand'} p-4 space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-sand">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base font-bold text-olive">${day}요일</span>
-                                ${isToday ? '<span class="px-2 py-0.5 rounded bg-olive text-white text-[10px] font-bold">TODAY</span>' : ''}
-                            </div>
-                            <span class="text-xs text-olive-muted">총 ${dayStudents.length}명 예약</span>
+                    <div class="rounded-2xl border border-sand bg-ivory/60 p-4">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-sand">
+                            <span class="text-sm font-bold text-olive">${day}요일 클래스</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-olive-pale text-olive">총 ${dayStudents.length}명</span>
                         </div>
                         <div class="space-y-2.5">
-                            ${slotsHtml}
+                            ${timeSlots.map(time => {
+                                const slotStudents = dayStudents.filter(s => s.time === time);
+                                const isFull = slotStudents.length >= 5;
+                                return `
+                                    <div class="p-2.5 rounded-xl bg-ivory-surface border border-sand/80">
+                                        <div class="flex items-center justify-between text-xs mb-1.5">
+                                            <span class="font-semibold text-charcoal">${time}</span>
+                                            <span class="text-[11px] font-semibold ${isFull ? 'text-mustard-dark' : 'text-olive-muted'}">${slotStudents.length} / 6명</span>
+                                        </div>
+                                        ${slotStudents.length === 0
+                                            ? `<p class="text-[11px] text-olive-muted/60">예약된 수강생 없음</p>`
+                                            : `<div class="flex flex-wrap gap-1">
+                                                ${slotStudents.map(st => `
+                                                    <span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 hover:bg-olive hover:text-ivory text-olive font-medium transition-colors">
+                                                        ${st.name} (${st.remaining}회)
+                                                    </span>
+                                                `).join('')}
+                                               </div>`
+                                        }
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        // ============================================================
-        // 5. MODALS (DETAIL & ADD STUDENT)
-        // ============================================================
-        function openStudentDetail(studentId) {
-            const stu = students.find(s => s.id === studentId);
-            if (!stu) return;
+        function handleTicketSelectChange() {
+            const select = document.getElementById('form-ticket');
+            const selectedOption = select.options[select.selectedIndex];
+            const sessions = parseInt(selectedOption.dataset.sessions, 10) || 4;
+            const id = document.getElementById('form-student-id').value;
 
-            currentDetailStudentId = studentId;
-            const remaining = stu.totalSessions - stu.usedSessions;
-
-            document.getElementById('detail-avatar').textContent = stu.name.charAt(0);
-            document.getElementById('detail-name').textContent = stu.name;
-            document.getElementById('detail-class-badge').textContent = stu.classType;
-            document.getElementById('detail-phone').textContent = stu.phone;
-            document.getElementById('detail-session-summary').textContent = `총 ${stu.totalSessions}회 중 ${stu.usedSessions}회 완료`;
-            
-            const remBadge = document.getElementById('detail-remaining-badge');
-            remBadge.textContent = `잔여 ${remaining}회`;
-            remBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${remaining <= 1 ? 'bg-mustard text-white' : 'bg-olive-pale text-olive'}`;
-
-            document.getElementById('detail-edit-class').value = stu.classType;
-            document.getElementById('detail-edit-medium').value = stu.medium;
-            document.getElementById('detail-edit-day').value = stu.day;
-            document.getElementById('detail-edit-time').value = stu.time;
-            document.getElementById('detail-edit-memo').value = stu.memo || '';
-
-            const histEl = document.getElementById('detail-history-list');
-            if (stu.history.length === 0) {
-                histEl.innerHTML = `<div class="p-4 text-center text-xs text-olive-muted">아직 출석 기록이 없습니다.</div>`;
-            } else {
-                histEl.innerHTML = [...stu.history].reverse().map(log => `
-                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
-                        <span class="font-semibold text-olive">${log.type === '출석' ? `${log.session}회차 출석 차감` : log.type}</span>
-                        <span class="text-olive-muted">${log.date}</span>
-                    </div>
-                `).join('');
+            // 신규 등록일 때만 잔여/총 회차를 수강권 기본 회차로 자동 세팅
+            if (!id) {
+                document.getElementById('form-remaining').value = sessions;
+                document.getElementById('form-total').value = sessions;
             }
-
-            const modal = document.getElementById('student-detail-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function saveStudentDetailEdits() {
-            const stu = students.find(s => s.id === currentDetailStudentId);
-            if (!stu) return;
-
-            stu.classType = document.getElementById('detail-edit-class').value;
-            stu.medium = document.getElementById('detail-edit-medium').value.trim() || stu.medium;
-            stu.day = document.getElementById('detail-edit-day').value;
-            stu.time = document.getElementById('detail-edit-time').value.trim() || stu.time;
-            stu.memo = document.getElementById('detail-edit-memo').value.trim();
-
-            saveStudents();
-            renderAll();
-            showToast(`${stu.name} 수강생 정보 및 메모가 저장되었습니다.`);
-            closeModal('student-detail-modal');
         }
 
         function openAddStudentModal() {
-            const modal = document.getElementById('add-student-modal');
+            document.getElementById('modal-title').textContent = '신규 수강생 등록';
+            document.getElementById('form-student-id').value = '';
+            document.getElementById('form-name').value = '';
+            document.getElementById('form-phone').value = '';
+            document.getElementById('form-ticket').value = '자유 클래스 4회';
+            document.getElementById('form-day').value = getTodayDayChar() === '월' ? '화' : getTodayDayChar();
+            document.getElementById('form-time').value = '14:00';
+            document.getElementById('form-remaining').value = 4;
+            document.getElementById('form-total').value = 4;
+            document.getElementById('form-memo').value = '';
+            document.getElementById('btn-delete-student').classList.add('hidden');
+
+            const modal = document.getElementById('student-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
         }
 
-        function handleAddStudentSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('new-name').value.trim();
-            const phone = document.getElementById('new-phone').value.trim();
-            const classType = document.getElementById('new-class').value;
-            const totalSessions = parseInt(document.getElementById('new-total-sessions').value, 10);
-            const medium = document.getElementById('new-medium').value.trim();
-            const day = document.getElementById('new-day').value;
-            const time = document.getElementById('new-time').value;
-            const memo = document.getElementById('new-memo').value.trim();
+        function openEditStudentModal(id) {
+            const st = state.students.find(s => s.id === id);
+            if (!st) return;
 
-            const newStudent = {
-                id: 'stu-' + Date.now(),
-                name,
-                phone,
-                classType,
-                medium,
-                totalSessions,
-                usedSessions: 0,
-                day,
-                time,
-                paid: true,
-                memo: memo || `${classType} 신규 등록 수강생`,
-                history: []
-            };
+            document.getElementById('modal-title').textContent = `${st.name} 수강생 정보 수정`;
+            document.getElementById('form-student-id').value = st.id;
+            document.getElementById('form-name').value = st.name;
+            document.getElementById('form-phone').value = st.phone || '';
+            document.getElementById('form-ticket').value = st.ticketName || '자유 클래스 4회';
+            document.getElementById('form-day').value = st.day;
+            document.getElementById('form-time').value = st.time;
+            document.getElementById('form-remaining').value = st.remaining;
+            document.getElementById('form-total').value = st.total;
+            document.getElementById('form-memo').value = st.memo || '';
+            document.getElementById('btn-delete-student').classList.remove('hidden');
 
-            students.unshift(newStudent);
-            saveStudents();
-            renderAll();
-            e.target.reset();
-            closeModal('add-student-modal');
-            showToast(`${name} 수강생이 등록되었습니다 (${totalSessions}회권).`);
+            const modal = document.getElementById('student-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
+        function closeStudentModal() {
+            const modal = document.getElementById('student-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        // Close modals on backdrop click
-        ['student-detail-modal', 'add-student-modal'].forEach(id => {
-            document.getElementById(id).addEventListener('click', function(e) {
-                if (e.target === this) closeModal(id);
-            });
-        });
+        function saveStudentForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('form-student-id').value;
+            const name = document.getElementById('form-name').value.trim();
+            const phone = document.getElementById('form-phone').value.trim();
+            const ticketSelect = document.getElementById('form-ticket');
+            const ticketName = ticketSelect.value;
+            const category = ticketSelect.options[ticketSelect.selectedIndex].dataset.cat || '자유 클래스';
+            const day = document.getElementById('form-day').value;
+            const time = document.getElementById('form-time').value;
+            const remaining = parseInt(document.getElementById('form-remaining').value, 10) || 0;
+            const total = parseInt(document.getElementById('form-total').value, 10) || 4;
+            const memo = document.getElementById('form-memo').value.trim();
 
-        // Boot App
-        document.addEventListener('DOMContentLoaded', () => {
-            loadStudents();
+            if (id) {
+                const st = state.students.find(s => s.id === id);
+                if (st) {
+                    Object.assign(st, { name, phone, ticketName, category, day, time, remaining, total, memo });
+                    addLog(`${name} 수강생 정보 및 메모 수정`);
+                    showToast(`${name}님 정보가 수정되었습니다.`);
+                }
+            } else {
+                state.students.unshift({
+                    id: 'st-' + Date.now(),
+                    name, phone, ticketName, category, day, time, remaining, total, memo,
+                    lastAttended: '-',
+                    attendedDates: []
+                });
+                addLog(`신규 수강생 등록: ${name} (${ticketName})`);
+                showToast(`${name}님이 신규 등록되었습니다.`);
+            }
+
+            saveState();
+            closeStudentModal();
             renderAll();
-        });
+        }
+
+        function deleteCurrentStudent() {
+            const id = document.getElementById('form-student-id').value;
+            const st = state.students.find(s => s.id === id);
+            if (!st) return;
+            if (!confirm(`${st.name} 수강생을 명단에서 삭제하시겠습니까?`)) return;
+
+            state.students = state.students.filter(s => s.id !== id);
+            addLog(`${st.name} 수강생 명단 삭제`);
+            saveState();
+            closeStudentModal();
+            renderAll();
+            showToast(`${st.name}님이 삭제되었습니다.`);
+        }
+
+        loadState();
+        renderAll();
     </script>
 </body>
 </html>
