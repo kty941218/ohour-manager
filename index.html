@@ -179,7 +179,7 @@
                         <span id="kpi-total-students" class="text-2xl font-bold text-olive">0</span>
                         <span class="text-xs text-olive-muted">명</span>
                     </div>
-                    <p id="kpi-class-breakdown" class="text-[11px] text-olive-muted mt-1.5 truncate">자유 · 드로잉 · 유화 · 디지털</p>
+                    <p id="kpi-class-breakdown" class="text-[11px] text-olive-muted mt-1.5 truncate">자유 · 드로잉 · 유화 · 디지털 · 시니어</p>
                 </div>
 
                 <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-sand shadow-card">
@@ -275,6 +275,7 @@
                     <button onclick="setCategoryFilter('드로잉')" data-cat="드로잉" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">드로잉 (기초·중급·상급)</button>
                     <button onclick="setCategoryFilter('유화')" data-cat="유화" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">유화 (기초·중급·상급)</button>
                     <button onclick="setCategoryFilter('디지털 드로잉')" data-cat="디지털 드로잉" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">디지털 드로잉</button>
+                    <button onclick="setCategoryFilter('시니어 클래스')" data-cat="시니어 클래스" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-surface border border-sand text-olive hover:bg-ivory-deep">시니어 클래스</button>
                 </div>
                 <select id="status-filter" onchange="renderStudents()" class="text-xs px-3 py-1.5 rounded-xl border border-sand bg-ivory-surface text-olive font-medium">
                     <option value="ALL">모든 상태</option>
@@ -293,11 +294,11 @@
             <div class="bg-ivory-surface rounded-2xl border border-sand shadow-card p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
-                        <h3 class="text-base font-bold text-olive">오워아트스튜디오 수강권 구성 (총 11종)</h3>
+                        <h3 class="text-base font-bold text-olive">오워아트스튜디오 수강권 구성 (총 12종)</h3>
                         <p class="text-xs text-olive-muted mt-0.5">각 수강권별 등록 인원과 회차 구성을 한눈에 확인합니다.</p>
                     </div>
                 </div>
-                <div id="ticket-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <div id="ticket-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
             </div>
 
             <!-- Student Ticket Balances & Quick Renewal -->
@@ -389,6 +390,9 @@
                             <option value="디지털 드로잉 4회" data-cat="디지털 드로잉" data-sessions="4">디지털 드로잉 4회</option>
                             <option value="디지털 드로잉 6회" data-cat="디지털 드로잉" data-sessions="6">디지털 드로잉 6회</option>
                         </optgroup>
+                        <optgroup label="시니어 클래스">
+                            <option value="시니어 클래스 4회" data-cat="시니어 클래스" data-sessions="4">시니어 클래스 4회</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -457,7 +461,7 @@
         const STORAGE_KEY = 'ohour_studio_manager_v2';
         const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
-        // 스튜디오 수강권 마스터 목록 (11종)
+        // 스튜디오 수강권 마스터 목록 (12종)
         const TICKET_PLANS = [
             { name: '자유 클래스 4회', category: '자유 클래스', sessions: 4 },
             { name: '자유 클래스 8회', category: '자유 클래스', sessions: 8 },
@@ -469,7 +473,8 @@
             { name: '중급 유화 5회', category: '유화', sessions: 5 },
             { name: '상급 유화 5회', category: '유화', sessions: 5 },
             { name: '디지털 드로잉 4회', category: '디지털 드로잉', sessions: 4 },
-            { name: '디지털 드로잉 6회', category: '디지털 드로잉', sessions: 6 }
+            { name: '디지털 드로잉 6회', category: '디지털 드로잉', sessions: 6 },
+            { name: '시니어 클래스 4회', category: '시니어 클래스', sessions: 4 }
         ];
 
         function getTodayStr() {
@@ -554,17 +559,17 @@
             },
             {
                 id: 'st-6',
-                name: '송민재',
-                phone: '010-8140-6329',
-                ticketName: '자유 클래스 12회',
-                category: '자유 클래스',
-                day: '목',
-                time: '19:30',
-                remaining: 9,
-                total: 12,
-                memo: '수채화 어반드로잉 & 오일파스텔 풍경 시리즈 병행 작업',
-                lastAttended: '2026-12-03',
-                attendedDates: ['2026-12-03']
+                name: '김순자',
+                phone: '010-5192-3048',
+                ticketName: '시니어 클래스 4회',
+                category: '시니어 클래스',
+                day: '수',
+                time: '11:00',
+                remaining: 3,
+                total: 4,
+                memo: '수채화 꽃 정물화 스케치 및 채색 기초 진행중',
+                lastAttended: '2026-12-02',
+                attendedDates: ['2026-12-02']
             }
         ];
 
@@ -968,7 +973,8 @@
                 { title: '자유 클래스', items: ['자유 클래스 4회', '자유 클래스 8회', '자유 클래스 12회'] },
                 { title: '드로잉 클래스', items: ['기초 드로잉 4회', '중급 드로잉 4회', '상급 드로잉 4회'] },
                 { title: '유화 클래스', items: ['기초 유화 5회', '중급 유화 5회', '상급 유화 5회'] },
-                { title: '디지털 드로잉', items: ['디지털 드로잉 4회', '디지털 드로잉 6회'] }
+                { title: '디지털 드로잉', items: ['디지털 드로잉 4회', '디지털 드로잉 6회'] },
+                { title: '시니어 클래스', items: ['시니어 클래스 4회'] }
             ];
 
             catalogGrid.innerHTML = groups.map(grp => `
