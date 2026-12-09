@@ -179,12 +179,12 @@
                         <span id="kpi-total-students" class="text-2xl font-bold text-olive">0</span>
                         <span class="text-xs text-olive-muted">명</span>
                     </div>
-                    <p id="kpi-class-breakdown" class="text-[11px] text-olive-muted mt-1.5 truncate">자유 · 드로잉 · 유화 · 디지털 · 시니어</p>
+                    <p id="kpi-class-breakdown" class="text-[11px] text-olive-muted mt-1.5 truncate">고정 0명 · 자유예약 0명</p>
                 </div>
 
                 <div class="bg-ivory-surface p-4 sm:p-5 rounded-2xl border border-sand shadow-card">
                     <div class="flex items-center justify-between text-olive-muted mb-2">
-                        <span class="text-xs font-medium">오늘 수업 예정</span>
+                        <span class="text-xs font-medium">오늘 수업 · 예약</span>
                         <span class="p-1.5 rounded-lg bg-olive-pale text-olive"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i></span>
                     </div>
                     <div class="flex items-baseline gap-1.5">
@@ -229,11 +229,13 @@
                                 <span>오늘의 출석 체크</span>
                                 <span id="today-day-badge" class="text-xs px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold"></span>
                             </h3>
-                            <p class="text-xs text-olive-muted mt-0.5">출석 버튼을 누르면 잔여 회차가 1회 자동 차감됩니다.</p>
+                            <p class="text-xs text-olive-muted mt-0.5">고정반과 자유 예약 수강생 모두 출석 버튼을 누르면 잔여 회차가 1회 차감됩니다.</p>
                         </div>
                         <select id="day-filter-select" onchange="renderDashboard()" class="text-xs px-3 py-1.5 rounded-lg border border-sand bg-ivory text-olive font-medium focus:outline-none">
-                            <option value="TODAY">오늘 요일만 보기</option>
-                            <option value="ALL">전체 요일 수강생 보기</option>
+                            <option value="TODAY_AND_FLEX">오늘 수업 + 자유예약</option>
+                            <option value="TODAY">오늘 고정/예약만 보기</option>
+                            <option value="FLEX">자유예약 수강생만 보기</option>
+                            <option value="ALL">전체 수강생 보기</option>
                         </select>
                     </div>
                     <div id="today-attendance-list" class="divide-y divide-sand/70"></div>
@@ -279,6 +281,7 @@
                 </div>
                 <select id="status-filter" onchange="renderStudents()" class="text-xs px-3 py-1.5 rounded-xl border border-sand bg-ivory-surface text-olive font-medium">
                     <option value="ALL">모든 상태</option>
+                    <option value="FLEX">자유 예약(유동)만</option>
                     <option value="LOW">잔여 1회 이하만</option>
                     <option value="ACTIVE">잔여 2회 이상</option>
                 </select>
@@ -331,12 +334,12 @@
             <div class="bg-ivory-surface p-5 rounded-2xl border border-sand shadow-card">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                     <div>
-                        <h3 class="text-base font-bold text-olive">주간 정규 · 클래스 시간표 (월~일)</h3>
-                        <p class="text-xs text-olive-muted mt-0.5">요일별·타임별 배정된 수강생 현황입니다. (타임당 권장 정원 6명 기준)</p>
+                        <h3 class="text-base font-bold text-olive">주간 정규 · 예약 시간표 (월~일)</h3>
+                        <p class="text-xs text-olive-muted mt-0.5">고정 수강생과 자유예약(임시 방문) 수강생이 함께 정원(6명)에 반영됩니다. 각 타임의 <strong>+ 예약</strong>으로 유동 수강생을 추가하세요.</p>
                     </div>
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="inline-flex items-center gap-1.5 text-olive-muted"><span class="w-2.5 h-2.5 rounded-full bg-olive"></span>여유</span>
-                        <span class="inline-flex items-center gap-1.5 text-mustard-dark font-medium"><span class="w-2.5 h-2.5 rounded-full bg-mustard"></span>마감 임박(5~6명)</span>
+                    <div class="flex items-center gap-3 text-xs flex-wrap">
+                        <span class="inline-flex items-center gap-1.5 text-olive-muted"><span class="w-2.5 h-2.5 rounded-full bg-olive"></span>고정반</span>
+                        <span class="inline-flex items-center gap-1.5 text-mustard-dark font-medium"><span class="w-2.5 h-2.5 rounded-full bg-mustard"></span>유동예약 · 마감임박(5~6명)</span>
                     </div>
                 </div>
                 <div id="weekly-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -398,20 +401,22 @@
 
                 <div class="grid grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">주 수업 요일 *</label>
-                        <select id="form-day" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
-                            <option value="월">월요일</option>
-                            <option value="화">화요일</option>
-                            <option value="수">수요일</option>
-                            <option value="목">목요일</option>
-                            <option value="금">금요일</option>
-                            <option value="토">토요일</option>
-                            <option value="일">일요일</option>
+                        <label class="block text-xs font-semibold text-olive mb-1">수업 방식 · 요일 *</label>
+                        <select id="form-day" onchange="handleDaySelectChange()" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
+                            <option value="자유">자유 예약 (유동 방문)</option>
+                            <option value="월">매주 월요일 (고정)</option>
+                            <option value="화">매주 화요일 (고정)</option>
+                            <option value="수">매주 수요일 (고정)</option>
+                            <option value="목">매주 목요일 (고정)</option>
+                            <option value="금">매주 금요일 (고정)</option>
+                            <option value="토">매주 토요일 (고정)</option>
+                            <option value="일">매주 일요일 (고정)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-olive mb-1">수업 시간대 *</label>
+                        <label class="block text-xs font-semibold text-olive mb-1">선호 · 고정 시간대</label>
                         <select id="form-time" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive">
+                            <option value="자유">시간대 유동</option>
                             <option value="11:00">오전 11:00</option>
                             <option value="14:00">오후 14:00</option>
                             <option value="17:00">오후 17:00</option>
@@ -449,6 +454,31 @@
         </div>
     </div>
 
+    <!-- MODAL: ADD DROP-IN BOOKING TO SCHEDULE SLOT -->
+    <div id="booking-modal" class="fixed inset-0 z-50 bg-charcoal/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+        <div class="bg-ivory-surface rounded-2xl border border-sand max-w-sm w-full shadow-xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-sand flex items-center justify-between bg-ivory">
+                <h3 id="booking-modal-title" class="text-sm font-bold text-olive">타임 임시 방문 예약 추가</h3>
+                <button onclick="closeBookingModal()" class="p-1 rounded-lg text-olive-muted hover:bg-ivory-deep">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="saveBookingForm(event)" class="p-5 space-y-4">
+                <input type="hidden" id="booking-day">
+                <input type="hidden" id="booking-time">
+                <div>
+                    <label class="block text-xs font-semibold text-olive mb-1.5">방문 수강생 선택</label>
+                    <select id="booking-student-select" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/50 text-sm focus:outline-none focus:border-olive"></select>
+                    <p class="text-[11px] text-olive-muted mt-1.5">자유 예약(유동) 수강생이나 보강 방문 수강생을 해당 타임 정원(6명)에 임시 배정합니다.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeBookingModal()" class="px-3.5 py-2 rounded-xl border border-sand text-olive text-xs font-semibold hover:bg-ivory">취소</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-olive text-ivory text-xs font-semibold hover:bg-olive-light">예약 배정</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-olive text-ivory px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium border border-olive-light">
@@ -458,7 +488,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'ohour_studio_manager_v2';
+        const STORAGE_KEY = 'ohour_studio_manager_v3';
         const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
         // 스튜디오 수강권 마스터 목록 (12종)
@@ -493,11 +523,11 @@
                 phone: '010-4821-1904',
                 ticketName: '자유 클래스 8회',
                 category: '자유 클래스',
-                day: getTodayDayChar(),
-                time: '14:00',
+                day: '자유',
+                time: '자유',
                 remaining: 1,
                 total: 8,
-                memo: '아크릴 나이프 텍스처 백드롭 페인팅 진행중 · 다음 시간 마감 바니쉬 예정',
+                memo: '아크릴 나이프 텍스처 백드롭 페인팅 진행중 · 유동 방문',
                 lastAttended: '2026-11-30',
                 attendedDates: ['2026-11-30']
             },
@@ -549,11 +579,11 @@
                 phone: '010-2287-4091',
                 ticketName: '중급 유화 5회',
                 category: '유화',
-                day: '일',
-                time: '17:00',
+                day: '자유',
+                time: '자유',
                 remaining: 2,
                 total: 5,
-                memo: '유화 인물 풍경 10호 캔버스 밑색 작업 완료 · 세부 묘사 진행중',
+                memo: '유화 인물 풍경 10호 캔버스 밑색 작업 완료 · 평일 오후 위주 유동 방문',
                 lastAttended: '2026-12-06',
                 attendedDates: ['2026-12-06']
             },
@@ -575,6 +605,7 @@
 
         let state = {
             students: [],
+            bookings: [], // { id, studentId, day, time } - 유동/보강 수강생 임시 타임 배정
             logs: [],
             activeTab: 'dashboard',
             categoryFilter: '전체',
@@ -582,16 +613,20 @@
         };
 
         function loadState() {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ohour_studio_manager_v2');
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
                     state.students = parsed.students || DEFAULT_STUDENTS;
+                    state.bookings = parsed.bookings || [];
                     state.logs = parsed.logs || [];
                     return;
                 } catch (e) {}
             }
             state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+            state.bookings = [
+                { id: 'bk-1', studentId: 'st-1', day: getTodayDayChar(), time: '14:00' }
+            ];
             state.logs = [
                 { id: 'lg-1', text: '정하은 수강생 출석 처리 (잔여 2회)', time: '어제 17:05' },
                 { id: 'lg-2', text: '최수아 수강생 출석 처리 (잔여 3회)', time: '12월 5일 11:02' }
@@ -602,6 +637,7 @@
         function saveState() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
                 students: state.students,
+                bookings: state.bookings,
                 logs: state.logs
             }));
         }
@@ -609,6 +645,7 @@
         function resetDemoData() {
             if (!confirm('초기 샘플 수강생 데이터로 되돌리시겠습니까?')) return;
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('ohour_studio_manager_v2');
             loadState();
             renderAll();
             showToast('샘플 데이터로 초기화되었습니다.');
@@ -741,7 +778,8 @@
         function copyRenewalNotice(studentId) {
             const st = state.students.find(s => s.id === studentId);
             if (!st) return;
-            const text = `[오워아트스튜디오] 안녕하세요 ${st.name}님 :) 현재 수강 중이신 '${st.ticketName}' 회차가 ${st.remaining}회 남았습니다. 다음 달에도 원하시는 요일/시간대(${st.day}요일 ${st.time}) 좌석 유지를 원하시면 편하실 때 말씀해 주세요!`;
+            const scheduleInfo = st.day === '자유' ? '자유 예약' : `${st.day}요일 ${st.time}`;
+            const text = `[오워아트스튜디오] 안녕하세요 ${st.name}님 :) 현재 수강 중이신 '${st.ticketName}' 회차가 ${st.remaining}회 남았습니다. 다음 달에도 이어서 수강(${scheduleInfo})을 원하시면 편하실 때 말씀해 주세요!`;
             navigator.clipboard?.writeText(text).then(() => {
                 showToast(`${st.name}님 재등록 안내 문구가 복사되었습니다.`);
             }).catch(() => {
@@ -762,6 +800,13 @@
             });
         }
 
+        function formatScheduleBadge(st) {
+            if (st.day === '자유') {
+                return `<span class="text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">자유 예약 (유동)</span>`;
+            }
+            return `<span class="text-[11px] px-2 py-0.5 rounded-md bg-ivory-deep text-olive font-medium">매주 ${st.day}요일 ${st.time}</span>`;
+        }
+
         function renderAll() {
             const now = new Date();
             const dayChar = DAYS_KO[now.getDay()];
@@ -769,16 +814,22 @@
             document.getElementById('today-day-badge').textContent = `${dayChar}요일 수업`;
 
             const total = state.students.length;
-            const todayStudents = state.students.filter(s => s.day === dayChar);
+            const flexCount = state.students.filter(s => s.day === '자유').length;
+            const fixedCount = total - flexCount;
+
+            const todayBookedIds = state.bookings.filter(b => b.day === dayChar).map(b => b.studentId);
+            const todayStudents = state.students.filter(s => s.day === dayChar || todayBookedIds.includes(s.id));
+
             const todayStr = getTodayStr();
-            const todayAttended = todayStudents.filter(s => s.attendedDates && s.attendedDates.includes(todayStr)).length;
+            const todayAttended = state.students.filter(s => s.attendedDates && s.attendedDates.includes(todayStr)).length;
             const expiringStudents = state.students.filter(s => s.remaining <= 1);
             const monthAttendance = state.students.reduce((acc, s) => acc + (s.attendedDates ? s.attendedDates.length : 0), 0);
 
             document.getElementById('kpi-total-students').textContent = total;
+            document.getElementById('kpi-class-breakdown').textContent = `고정 ${fixedCount}명 · 자유예약 ${flexCount}명`;
             document.getElementById('sidebar-student-count').textContent = total;
             document.getElementById('kpi-today-count').textContent = todayStudents.length;
-            document.getElementById('kpi-today-attended').textContent = `출석 완료 ${todayAttended}명`;
+            document.getElementById('kpi-today-attended').textContent = `오늘 출석 완료 ${todayAttended}명`;
             document.getElementById('kpi-expiring-count').textContent = expiringStudents.length;
             document.getElementById('kpi-month-attendance').textContent = monthAttendance;
 
@@ -801,19 +852,31 @@
             const dayChar = getTodayDayChar();
             const todayStr = getTodayStr();
             const filterMode = document.getElementById('day-filter-select').value;
+            const todayBookings = state.bookings.filter(b => b.day === dayChar);
 
             let list = getFilteredStudents();
-            if (filterMode === 'TODAY') {
-                list = list.filter(s => s.day === dayChar);
+            if (filterMode === 'TODAY_AND_FLEX') {
+                list = list.filter(s => s.day === dayChar || s.day === '자유' || todayBookings.some(b => b.studentId === s.id));
+            } else if (filterMode === 'TODAY') {
+                list = list.filter(s => s.day === dayChar || todayBookings.some(b => b.studentId === s.id));
+            } else if (filterMode === 'FLEX') {
+                list = list.filter(s => s.day === '자유');
             }
-            list.sort((a, b) => a.time.localeCompare(b.time));
+
+            // 오늘 고정/예약 수업 먼저, 그 다음 자유예약 순 정렬
+            list.sort((a, b) => {
+                const aToday = a.day === dayChar || todayBookings.some(bk => bk.studentId === a.id);
+                const bToday = b.day === dayChar || todayBookings.some(bk => bk.studentId === b.id);
+                if (aToday !== bToday) return aToday ? -1 : 1;
+                return (a.time || '').localeCompare(b.time || '');
+            });
 
             const container = document.getElementById('today-attendance-list');
             if (list.length === 0) {
                 container.innerHTML = `
                     <div class="p-10 text-center">
-                        <p class="text-sm font-medium text-olive">해당 조건의 예정된 수업 수강생이 없습니다.</p>
-                        <p class="text-xs text-olive-muted mt-1">우측 상단 필터를 '전체 요일 수강생 보기'로 바꾸거나 신규 수강생을 등록해 보세요.</p>
+                        <p class="text-sm font-medium text-olive">해당 조건의 수강생이 없습니다.</p>
+                        <p class="text-xs text-olive-muted mt-1">우측 상단 필터를 변경하거나 신규 수강생을 등록해 보세요.</p>
                     </div>
                 `;
             } else {
@@ -821,17 +884,24 @@
                     const isAttendedToday = st.attendedDates && st.attendedDates.includes(todayStr);
                     const isLow = st.remaining <= 1;
                     const ticketLabel = st.ticketName || st.category;
+                    const todayBk = todayBookings.find(b => b.studentId === st.id);
+                    const isFlex = st.day === '자유';
+
+                    const badgeDay = todayBk ? todayBk.day : (isFlex ? '자유' : st.day);
+                    const badgeTime = todayBk ? todayBk.time : (isFlex ? '예약' : st.time);
+
                     return `
                         <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-ivory/60 transition-colors">
                             <div class="flex items-start gap-3.5 min-w-0">
-                                <div class="px-2.5 py-1.5 rounded-xl bg-ivory-deep text-olive font-bold text-xs text-center shrink-0">
-                                    <div>${st.day}</div>
-                                    <div class="text-[11px] font-medium text-olive-muted">${st.time}</div>
+                                <div class="px-2.5 py-1.5 rounded-xl ${isFlex ? 'bg-mustard-pale text-mustard-dark' : 'bg-ivory-deep text-olive'} font-bold text-xs text-center shrink-0 min-w-[52px]">
+                                    <div>${badgeDay}</div>
+                                    <div class="text-[11px] font-medium opacity-80">${badgeTime}</div>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-bold text-sm text-charcoal">${st.name}</span>
                                         <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-medium">${ticketLabel}</span>
+                                        ${isFlex ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">유동</span>` : ''}
                                         <span class="text-[11px] px-2 py-0.5 rounded-md font-semibold ${isLow ? 'bg-mustard-pale text-mustard-dark' : 'bg-ivory-deep text-olive-muted'}">
                                             잔여 ${st.remaining}/${st.total}회
                                         </span>
@@ -873,7 +943,7 @@
                                 <span class="text-xs font-bold text-charcoal">${st.name}</span>
                                 <span class="text-[11px] font-bold text-mustard-dark">잔여 ${st.remaining}회</span>
                             </div>
-                            <p class="text-[11px] text-olive-muted truncate">${st.ticketName || st.category} · ${st.day} ${st.time}</p>
+                            <p class="text-[11px] text-olive-muted truncate">${st.ticketName || st.category} · ${st.day === '자유' ? '자유 예약' : `${st.day} ${st.time}`}</p>
                         </div>
                         <button onclick="copyRenewalNotice('${st.id}')" class="px-2.5 py-1.5 rounded-lg bg-mustard text-white text-[11px] font-semibold hover:bg-mustard-dark shrink-0">
                             안내 복사
@@ -903,7 +973,9 @@
             if (state.categoryFilter !== '전체') {
                 list = list.filter(s => s.category === state.categoryFilter);
             }
-            if (statusFilter === 'LOW') {
+            if (statusFilter === 'FLEX') {
+                list = list.filter(s => s.day === '자유');
+            } else if (statusFilter === 'LOW') {
                 list = list.filter(s => s.remaining <= 1);
             } else if (statusFilter === 'ACTIVE') {
                 list = list.filter(s => s.remaining >= 2);
@@ -919,6 +991,8 @@
                 const ratio = st.total > 0 ? Math.min(100, Math.round((st.remaining / st.total) * 100)) : 0;
                 const isLow = st.remaining <= 1;
                 const ticketLabel = st.ticketName || st.category;
+                const scheduleText = st.day === '자유' ? '자유 예약 (유동)' : `매주 ${st.day}요일 ${st.time}`;
+
                 return `
                     <div class="bg-ivory-surface rounded-2xl border ${isLow ? 'border-mustard/60' : 'border-sand'} p-5 shadow-card flex flex-col justify-between">
                         <div>
@@ -927,8 +1001,9 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h4 class="text-base font-bold text-charcoal">${st.name}</h4>
                                         <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold">${ticketLabel}</span>
+                                        ${st.day === '자유' ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">유동</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-olive-muted mt-1">매주 ${st.day}요일 ${st.time} · ${st.phone || '연락처 미등록'}</p>
+                                    <p class="text-xs text-olive-muted mt-1">${scheduleText} · ${st.phone || '연락처 미등록'}</p>
                                 </div>
                                 <button onclick="openEditStudentModal('${st.id}')" class="p-1.5 rounded-lg text-olive-muted hover:bg-ivory-deep hover:text-olive">
                                     <i data-lucide="more-horizontal" class="w-4 h-4"></i>
@@ -967,7 +1042,6 @@
         }
 
         function renderTickets() {
-            // 1. 수강권 카탈로그 카드 렌더링
             const catalogGrid = document.getElementById('ticket-catalog-grid');
             const groups = [
                 { title: '자유 클래스', items: ['자유 클래스 4회', '자유 클래스 8회', '자유 클래스 12회'] },
@@ -994,7 +1068,6 @@
                 </div>
             `).join('');
 
-            // 2. 수강생별 회차 및 연장 테이블 렌더링
             const sorted = [...getFilteredStudents()].sort((a, b) => a.remaining - b.remaining);
             const tbody = document.getElementById('tickets-table-body');
 
@@ -1003,12 +1076,13 @@
                 const ticketLabel = st.ticketName || st.category;
                 const matchedPlan = TICKET_PLANS.find(p => p.name === ticketLabel);
                 const renewUnit = matchedPlan ? matchedPlan.sessions : 4;
+                const scheduleText = st.day === '자유' ? '자유 예약 (유동)' : `${st.day}요일 ${st.time}`;
 
                 return `
                     <tr class="hover:bg-ivory/60">
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-charcoal">${st.name}</div>
-                            <div class="text-[11px] text-olive-muted">${st.day}요일 ${st.time}</div>
+                            <div class="text-[11px] text-olive-muted">${scheduleText}</div>
                         </td>
                         <td class="py-3.5 px-4">
                             <span class="text-xs px-2.5 py-1 rounded-md bg-olive-pale text-olive font-medium">${ticketLabel}</span>
@@ -1039,31 +1113,52 @@
             const grid = document.getElementById('weekly-schedule-grid');
 
             grid.innerHTML = studioDays.map(day => {
-                const dayStudents = state.students.filter(s => s.day === day);
+                const fixedDayStudents = state.students.filter(s => s.day === day);
+                const dayBookings = state.bookings.filter(b => b.day === day);
+                const totalDayCount = fixedDayStudents.length + dayBookings.length;
+
                 return `
                     <div class="rounded-2xl border border-sand bg-ivory/60 p-4">
                         <div class="flex items-center justify-between pb-3 mb-3 border-b border-sand">
                             <span class="text-sm font-bold text-olive">${day}요일 클래스</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-olive-pale text-olive">총 ${dayStudents.length}명</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-olive-pale text-olive">총 ${totalDayCount}명</span>
                         </div>
                         <div class="space-y-2.5">
                             ${timeSlots.map(time => {
-                                const slotStudents = dayStudents.filter(s => s.time === time);
-                                const isFull = slotStudents.length >= 5;
+                                const slotFixed = fixedDayStudents.filter(s => s.time === time);
+                                const slotBookings = dayBookings.filter(b => b.time === time);
+                                const currentCount = slotFixed.length + slotBookings.length;
+                                const isFull = currentCount >= 5;
+
                                 return `
                                     <div class="p-2.5 rounded-xl bg-ivory-surface border border-sand/80">
                                         <div class="flex items-center justify-between text-xs mb-1.5">
                                             <span class="font-semibold text-charcoal">${time}</span>
-                                            <span class="text-[11px] font-semibold ${isFull ? 'text-mustard-dark' : 'text-olive-muted'}">${slotStudents.length} / 6명</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[11px] font-semibold ${isFull ? 'text-mustard-dark' : 'text-olive-muted'}">${currentCount} / 6명</span>
+                                                <button onclick="openBookingModal('${day}', '${time}')" class="text-[10px] px-1.5 py-0.5 rounded bg-ivory-deep hover:bg-olive hover:text-ivory text-olive font-semibold transition-colors" title="유동 수강생 임시 예약 추가">
+                                                    + 예약
+                                                </button>
+                                            </div>
                                         </div>
-                                        ${slotStudents.length === 0
+                                        ${currentCount === 0
                                             ? `<p class="text-[11px] text-olive-muted/60">예약된 수강생 없음</p>`
                                             : `<div class="flex flex-wrap gap-1">
-                                                ${slotStudents.map(st => `
+                                                ${slotFixed.map(st => `
                                                     <span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 hover:bg-olive hover:text-ivory text-olive font-medium transition-colors">
                                                         ${st.name} (${st.remaining}회)
                                                     </span>
                                                 `).join('')}
+                                                ${slotBookings.map(bk => {
+                                                    const st = state.students.find(s => s.id === bk.studentId);
+                                                    if (!st) return '';
+                                                    return `
+                                                        <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">
+                                                            <span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer hover:underline">${st.name} (유동)</span>
+                                                            <button onclick="removeBooking('${bk.id}')" class="hover:text-red-600 ml-0.5" title="임시 예약 해제">×</button>
+                                                        </span>
+                                                    `;
+                                                }).join('')}
                                                </div>`
                                         }
                                     </div>
@@ -1073,6 +1168,67 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function openBookingModal(day, time) {
+            if (state.students.length === 0) {
+                showToast('먼저 수강생을 등록해 주세요.');
+                return;
+            }
+            document.getElementById('booking-modal-title').textContent = `${day}요일 ${time} · 방문 예약 추가`;
+            document.getElementById('booking-day').value = day;
+            document.getElementById('booking-time').value = time;
+
+            const select = document.getElementById('booking-student-select');
+            // 자유 예약 수강생을 상단에 우선 배치
+            const sorted = [...state.students].sort((a, b) => (a.day === '자유' ? -1 : 1));
+            select.innerHTML = sorted.map(st => `
+                <option value="${st.id}">${st.name} (${st.day === '자유' ? '자유예약' : st.day + ' ' + st.time} · 잔여 ${st.remaining}회)</option>
+            `).join('');
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveBookingForm(e) {
+            e.preventDefault();
+            const day = document.getElementById('booking-day').value;
+            const time = document.getElementById('booking-time').value;
+            const studentId = document.getElementById('booking-student-select').value;
+            const st = state.students.find(s => s.id === studentId);
+            if (!st) return;
+
+            const exists = state.bookings.some(b => b.day === day && b.time === time && b.studentId === studentId);
+            if (exists) {
+                showToast('이미 해당 타임에 예약된 수강생입니다.');
+                return;
+            }
+
+            state.bookings.push({
+                id: 'bk-' + Date.now(),
+                studentId,
+                day,
+                time
+            });
+            addLog(`임시 방문 예약: ${st.name} (${day}요일 ${time})`);
+            saveState();
+            closeBookingModal();
+            renderAll();
+            showToast(`${st.name}님이 ${day}요일 ${time} 정원에 추가되었습니다.`);
+        }
+
+        function removeBooking(bookingId) {
+            state.bookings = state.bookings.filter(b => b.id !== bookingId);
+            saveState();
+            renderAll();
+            showToast('임시 방문 예약이 해제되었습니다.');
         }
 
         function handleTicketSelectChange() {
@@ -1087,14 +1243,24 @@
             }
         }
 
+        function handleDaySelectChange() {
+            const dayVal = document.getElementById('form-day').value;
+            const timeSelect = document.getElementById('form-time');
+            if (dayVal === '자유') {
+                timeSelect.value = '자유';
+            } else if (timeSelect.value === '자유') {
+                timeSelect.value = '14:00';
+            }
+        }
+
         function openAddStudentModal() {
             document.getElementById('modal-title').textContent = '신규 수강생 등록';
             document.getElementById('form-student-id').value = '';
             document.getElementById('form-name').value = '';
             document.getElementById('form-phone').value = '';
             document.getElementById('form-ticket').value = '자유 클래스 4회';
-            document.getElementById('form-day').value = getTodayDayChar();
-            document.getElementById('form-time').value = '14:00';
+            document.getElementById('form-day').value = '자유';
+            document.getElementById('form-time').value = '자유';
             document.getElementById('form-remaining').value = 4;
             document.getElementById('form-total').value = 4;
             document.getElementById('form-memo').value = '';
@@ -1114,8 +1280,8 @@
             document.getElementById('form-name').value = st.name;
             document.getElementById('form-phone').value = st.phone || '';
             document.getElementById('form-ticket').value = st.ticketName || '자유 클래스 4회';
-            document.getElementById('form-day').value = st.day;
-            document.getElementById('form-time').value = st.time;
+            document.getElementById('form-day').value = st.day || '자유';
+            document.getElementById('form-time').value = st.time || '자유';
             document.getElementById('form-remaining').value = st.remaining;
             document.getElementById('form-total').value = st.total;
             document.getElementById('form-memo').value = st.memo || '';
@@ -1176,6 +1342,7 @@
             if (!confirm(`${st.name} 수강생을 명단에서 삭제하시겠습니까?`)) return;
 
             state.students = state.students.filter(s => s.id !== id);
+            state.bookings = state.bookings.filter(b => b.studentId !== id);
             addLog(`${st.name} 수강생 명단 삭제`);
             saveState();
             closeStudentModal();
