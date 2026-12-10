@@ -562,7 +562,7 @@
 
     <script>
         const SUPABASE_URL = 'https://jncyutipakdxulemhwve.supabase.co';
-        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WG7vIbDcYOdEnIV0u4Wd4g_OPdGWoCQ';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuY3l1dGlwYWtkeHVsZW1od3ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTcwMTUsImV4cCI6MjExMjM5MzAxNX0.UDxam-q3t5qcdlbApbSig1leRHno9TVSfyoVjk1HX0s';
         const ADMIN_PIN = '0505';
 
         const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -599,7 +599,7 @@
             { id: 'st-6', name: '김순자', phone: '010-5192-3048', ticketName: '시니어 클래스 4회', category: '시니어 클래스', day: '수', time: '11:00', remaining: 3, total: 4, memo: '수채화 꽃 정물화 스케치 및 채색 기초 진행중', lastAttended: '2026-12-02', attendedDates: ['2026-12-02'] }
         ];
 
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let state = {
             students: [],
