@@ -717,7 +717,10 @@
 
         async function upsertStudentCloud(st) {
             const { error } = await sb.from('students').upsert(mapStudentToDb(st));
-            if (error) console.error(error);
+            if (error) {
+                console.error(error);
+                showToast('클라우드 저장 오류: 테이블 권한과 키를 확인해 주세요.');
+            }
         }
 
         async function deleteStudentCloud(id) {
@@ -727,7 +730,10 @@
 
         async function insertBookingCloud(bk) {
             const { error } = await sb.from('bookings').upsert(mapBookingToDb(bk));
-            if (error) console.error(error);
+            if (error) {
+                console.error(error);
+                showToast('예약 저장 오류: 테이블 권한과 키를 확인해 주세요.');
+            }
         }
 
         async function deleteBookingCloud(id) {
