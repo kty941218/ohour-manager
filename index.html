@@ -7,7 +7,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -577,9 +576,37 @@
                 { id: 'st-6', name: '김순자', phone: '010-5192-3048', ticketName: '시니어 클래스 4회', category: '시니어 클래스', day: '수', time: '11:00', remaining: 3, total: 4, memo: '수채화 꽃 정물화 스케치 및 채색 기초 진행중', lastAttended: '2026-12-02', attendedDates: ['2026-12-02'] }
             ];
 
-            const sb = window.supabase && typeof window.supabase.createClient === 'function'
-                ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-                : null;
+            async function restRequest(path, { method = 'GET', body = null, query = '', prefer = '' } = {}) {
+                const url = `${SUPABASE_URL}/rest/v1/${path}${query ? `?${query}` : ''}`;
+                const headers = {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                    'Content-Type': 'application/json'
+                };
+                if (prefer) headers['Prefer'] = prefer;
+
+                const res = await fetch(url, {
+                    method,
+                    headers,
+                    body: body ? JSON.stringify(body) : null
+                });
+
+                const text = await res.text();
+                let data = null;
+                if (text) {
+                    try { data = JSON.parse(text); } catch (_) { data = text; }
+                }
+
+                if (!res.ok) {
+                    const detail = typeof data === 'object' && data !== null ? JSON.stringify(data) : String(text);
+                    console.error(`[Supabase] 요청 실패 (${method} ${path}) -> HTTP ${res.status}:`, detail);
+                    const err = new Error(`HTTP ${res.status}: ${detail}`);
+                    err.status = res.status;
+                    err.data = data;
+                    throw err;
+                }
+                return data;
+            }
 
             let state = {
                 students: [],
@@ -664,23 +691,14 @@
 
             async function syncFromCloud(notify = false) {
                 const badge = document.getElementById('sync-status-badge');
-                if (!sb) {
-                    state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
-                    renderAll();
-                    return;
-                }
                 try {
-                    const [stRes, bkRes, lgRes] = await Promise.all([
-                        sb.from('students').select('*').order('created_at', { ascending: true }),
-                        sb.from('bookings').select('*').order('created_at', { ascending: true }),
-                        sb.from('logs').select('*').order('created_at', { ascending: false }).limit(30)
+                    const [stRows, bkRows, lgRows] = await Promise.all([
+                        restRequest('students', { query: 'select=*&order=created_at.asc' }),
+                        restRequest('bookings', { query: 'select=*&order=created_at.asc' }),
+                        restRequest('logs', { query: 'select=*&order=created_at.desc&limit=30' })
                     ]);
 
-                    if (stRes.error) throw stRes.error;
-                    if (bkRes.error) throw bkRes.error;
-                    if (lgRes.error) throw lgRes.error;
-
-                    if (!stRes.data || stRes.data.length === 0) {
+                    if (!Array.isArray(stRows) || stRows.length === 0) {
                         const seedStudents = DEFAULT_STUDENTS.map(mapStudentToDb);
                         const seedBookings = [
                             mapBookingToDb({ id: 'bk-1', studentId: 'st-1', studentName: '윤지민', phone: '010-4821-1904', day: getTodayDayChar(), time: '14:00', bookingType: '유동', status: '확정' })
@@ -688,16 +706,16 @@
                         const seedLogs = [
                             { id: 'lg-1', text: '오워아트스튜디오 클라우드 DB 초기화 완료', time: '방금 전' }
                         ];
-                        await sb.from('students').upsert(seedStudents);
-                        await sb.from('bookings').upsert(seedBookings);
-                        await sb.from('logs').upsert(seedLogs);
+                        await restRequest('students', { method: 'POST', body: seedStudents, prefer: 'resolution=merge-duplicates,return=minimal' });
+                        await restRequest('bookings', { method: 'POST', body: seedBookings, prefer: 'resolution=merge-duplicates,return=minimal' });
+                        await restRequest('logs', { method: 'POST', body: seedLogs, prefer: 'resolution=merge-duplicates,return=minimal' });
                         state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
                         state.bookings = [{ id: 'bk-1', studentId: 'st-1', studentName: '윤지민', phone: '010-4821-1904', day: getTodayDayChar(), time: '14:00', bookingType: '유동', status: '확정' }];
                         state.logs = seedLogs;
                     } else {
-                        state.students = stRes.data.map(mapStudentFromDb);
-                        state.bookings = (bkRes.data || []).map(mapBookingFromDb);
-                        state.logs = (lgRes.data || []).map(r => ({ id: r.id, text: r.text, time: r.time }));
+                        state.students = stRows.map(mapStudentFromDb);
+                        state.bookings = (bkRows || []).map(mapBookingFromDb);
+                        state.logs = (lgRows || []).map(r => ({ id: r.id, text: r.text, time: r.time }));
                     }
 
                     if (badge) {
@@ -706,41 +724,55 @@
                     renderAll();
                     if (notify) showToast('클라우드 데이터를 최신 상태로 불러왔습니다.');
                 } catch (err) {
-                    console.error(err);
+                    console.error('[Supabase] syncFromCloud 실패:', err);
                     if (badge) {
                         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>연결 확인 필요`;
                     }
-                    if (notify) showToast('Supabase 연결을 확인해 주세요.');
+                    if (notify) showToast(`연결 오류 (${err.status || '네트워크'}) - 콘솔을 확인해 주세요.`);
                 }
             }
 
             async function upsertStudentCloud(st) {
-                if (!sb) return;
-                const { error } = await sb.from('students').upsert(mapStudentToDb(st));
-                if (error) {
+                try {
+                    await restRequest('students', {
+                        method: 'POST',
+                        body: [mapStudentToDb(st)],
+                        prefer: 'resolution=merge-duplicates,return=minimal'
+                    });
+                } catch (error) {
                     console.error(error);
                     showToast('클라우드 저장 오류: 테이블 권한과 키를 확인해 주세요.');
                 }
             }
 
             async function deleteStudentCloud(id) {
-                if (!sb) return;
-                await sb.from('students').delete().eq('id', id);
-                await sb.from('bookings').delete().eq('student_id', id);
+                try {
+                    await restRequest('students', { method: 'DELETE', query: `id=eq.${encodeURIComponent(id)}` });
+                    await restRequest('bookings', { method: 'DELETE', query: `student_id=eq.${encodeURIComponent(id)}` });
+                } catch (error) {
+                    console.error(error);
+                }
             }
 
             async function insertBookingCloud(bk) {
-                if (!sb) return;
-                const { error } = await sb.from('bookings').upsert(mapBookingToDb(bk));
-                if (error) {
+                try {
+                    await restRequest('bookings', {
+                        method: 'POST',
+                        body: [mapBookingToDb(bk)],
+                        prefer: 'resolution=merge-duplicates,return=minimal'
+                    });
+                } catch (error) {
                     console.error(error);
                     showToast('예약 저장 오류: 테이블 권한과 키를 확인해 주세요.');
                 }
             }
 
             async function deleteBookingCloud(id) {
-                if (!sb) return;
-                await sb.from('bookings').delete().eq('id', id);
+                try {
+                    await restRequest('bookings', { method: 'DELETE', query: `id=eq.${encodeURIComponent(id)}` });
+                } catch (error) {
+                    console.error(error);
+                }
             }
 
             async function addLog(text) {
@@ -750,7 +782,11 @@
                 state.logs.unshift(logItem);
                 if (state.logs.length > 30) state.logs.pop();
                 renderDashboard();
-                if (sb) await sb.from('logs').insert(logItem);
+                try {
+                    await restRequest('logs', { method: 'POST', body: [logItem], prefer: 'return=minimal' });
+                } catch (error) {
+                    console.error(error);
+                }
             }
 
             function showToast(msg) {
