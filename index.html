@@ -107,7 +107,7 @@
             </button>
             <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-olive-muted">
                 <button type="button" onclick="syncFromCloud(true)" class="underline hover:text-olive">지금 새로고침</button>
-                <button type="button" id="lock-action-btn" onclick="handleLockOrPinAction()" class="underline hover:text-olive">권한 · 잠금</button>
+                <button type="button" id="lock-action-btn" onclick="handleLockOrPinAction()" class="underline hover:text-olive">원장·강사 PIN</button>
             </div>
         </div>
     </aside>
@@ -353,9 +353,9 @@
             </div>
             <div>
                 <h3 id="pin-modal-title" class="text-base font-bold text-olive">원장님 · 강사 PIN 인증</h3>
-                <p id="pin-modal-desc" class="text-xs text-olive-muted mt-1">원장님(0505) 또는 강사님(1111) PIN을 입력해 주세요.</p>
+                <p id="pin-modal-desc" class="text-xs text-olive-muted mt-1">관계자 전용 비밀번호를 입력해 주세요.</p>
             </div>
-            <input id="pin-input" type="password" maxlength="8" placeholder="PIN 입력 (원장 0505 / 강사 1111)" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory text-center text-sm tracking-widest focus:outline-none focus:border-olive">
+            <input id="pin-input" type="password" maxlength="8" placeholder="PIN 번호 입력" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory text-center text-sm tracking-widest focus:outline-none focus:border-olive">
             <div class="flex gap-2">
                 <button type="button" onclick="closePinModal()" class="flex-1 py-2 rounded-xl border border-sand text-olive text-xs font-semibold">예약창 보기</button>
                 <button type="button" onclick="verifyAdminPin()" class="flex-1 py-2 rounded-xl bg-olive text-ivory text-xs font-semibold">확인</button>
@@ -544,7 +544,6 @@
                 return data;
             }
 
-            // role: 'public' | 'staff' | 'admin'
             const savedRole = sessionStorage.getItem('ohour_role') || (sessionStorage.getItem('ohour_admin_unlocked') === '1' ? 'admin' : 'public');
 
             let state = {
@@ -697,7 +696,7 @@
                 state.pendingTabAfterPin = targetTab;
                 document.getElementById('pin-input').value = '';
                 document.getElementById('pin-modal-title').textContent = '원장님 · 강사 PIN 인증';
-                document.getElementById('pin-modal-desc').textContent = '원장님(0505) 또는 강사님(1111) PIN을 입력해 주세요.';
+                document.getElementById('pin-modal-desc').textContent = '관계자 전용 비밀번호를 입력해 주세요.';
                 const modal = document.getElementById('pin-modal');
                 modal.classList.remove('hidden'); modal.classList.add('flex');
                 setTimeout(() => document.getElementById('pin-input').focus(), 50);
@@ -733,7 +732,7 @@
                     switchTab('schedule');
                     showToast('강사님 주간시간표 화면이 열렸습니다.');
                 } else {
-                    showToast('PIN 번호가 일치하지 않습니다. (원장 0505 / 강사 1111)');
+                    showToast('PIN 번호가 일치하지 않습니다.');
                 }
             }
             function handleLockOrPinAction() {
