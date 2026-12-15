@@ -51,7 +51,7 @@
             <img src="./logo.png" alt="ohour studio" class="h-9 w-auto object-contain mix-blend-multiply" />
         </div>
         <div class="flex items-center gap-2">
-            <button type="button" onclick="openAddStudentModal()" class="px-3 py-1.5 rounded-lg bg-olive text-white text-xs font-medium flex items-center gap-1">
+            <button type="button" id="mobile-add-btn" onclick="openAddStudentModal()" class="px-3 py-1.5 rounded-lg bg-olive text-white text-xs font-medium flex items-center gap-1">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>신규 등록</span>
             </button>
             <button type="button" onclick="toggleMobileSidebar()" class="p-2 rounded-lg border border-sand text-olive">
@@ -69,7 +69,7 @@
                     <img src="./logo.png" alt="ohour studio" class="h-12 w-auto object-contain mix-blend-multiply" />
                 </div>
                 <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-ivory text-[11px] text-olive-muted flex items-center justify-between">
-                    <span>중랑구 면목 아틀리에</span>
+                    <span id="role-badge-label">중랑구 면목 아틀리에</span>
                     <span id="sync-status-badge" class="inline-flex items-center gap-1 text-olive font-medium">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>클라우드 연결중
                     </span>
@@ -77,22 +77,23 @@
             </div>
 
             <nav class="p-3.5 space-y-1">
-                <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-active">
+                <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" data-role="admin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-active">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>대시보드</span>
                 </button>
-                <button type="button" onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
+                <button type="button" onclick="switchTab('students')" data-tab="students" data-role="admin" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                     <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4"></i><span>수강생 명단</span></span>
                     <span id="sidebar-student-count" class="text-xs px-2 py-0.5 rounded-full bg-ivory-deep text-olive font-semibold">0</span>
                 </button>
-                <button type="button" onclick="switchTab('tickets')" data-tab="tickets" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
+                <button type="button" onclick="switchTab('tickets')" data-tab="tickets" data-role="admin" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                     <span class="flex items-center gap-3"><i data-lucide="ticket" class="w-4 h-4"></i><span>수강권 · 회차 관리</span></span>
                     <span id="sidebar-alert-badge" class="hidden text-[11px] px-1.5 py-0.5 rounded-full bg-mustard text-white font-semibold">0</span>
                 </button>
-                <button type="button" onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i><span>주간 시간표 · 정원</span>
+                <button type="button" onclick="switchTab('schedule')" data-tab="schedule" data-role="staff" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
+                    <span class="flex items-center gap-3"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>주간 시간표 · 정원</span></span>
+                    <span id="staff-nav-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-olive-pale text-olive font-semibold">강사</span>
                 </button>
                 <div class="pt-2 mt-2 border-t border-sand/70">
-                    <button type="button" onclick="switchTab('booking')" data-tab="booking" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
+                    <button type="button" onclick="switchTab('booking')" data-tab="booking" data-role="public" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors tab-inactive">
                         <span class="flex items-center gap-3"><i data-lucide="calendar-plus" class="w-4 h-4"></i><span>수강생 예약 신청</span></span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded bg-mustard-pale text-mustard-dark font-semibold">공유용</span>
                     </button>
@@ -101,12 +102,12 @@
         </div>
 
         <div class="p-4 border-t border-sand space-y-2.5">
-            <button type="button" onclick="openAddStudentModal()" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:bg-olive-light text-ivory text-sm font-medium flex items-center justify-center gap-2 shadow-soft transition-colors">
+            <button type="button" id="sidebar-add-btn" onclick="openAddStudentModal()" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:bg-olive-light text-ivory text-sm font-medium flex items-center justify-center gap-2 shadow-soft transition-colors">
                 <i data-lucide="user-plus" class="w-4 h-4"></i><span>신규 수강생 등록</span>
             </button>
             <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-olive-muted">
                 <button type="button" onclick="syncFromCloud(true)" class="underline hover:text-olive">지금 새로고침</button>
-                <button type="button" onclick="lockAdminView()" class="underline hover:text-olive">관리자 잠금</button>
+                <button type="button" id="lock-action-btn" onclick="handleLockOrPinAction()" class="underline hover:text-olive">권한 · 잠금</button>
             </div>
         </div>
     </aside>
@@ -117,7 +118,7 @@
                 <p id="current-date-label" class="text-xs font-medium text-mustard-dark tracking-wide mb-0.5"></p>
                 <h2 id="page-title" class="text-2xl font-bold text-olive tracking-tight">오늘의 아틀리에 현황</h2>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div id="search-box-wrap" class="flex items-center gap-2.5">
                 <div class="relative flex-1 sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-olive-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
                     <input id="global-search" type="text" oninput="handleSearch(this.value)" placeholder="수강생 이름, 수강권, 작품 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-ivory-surface border border-sand text-sm focus:outline-none focus:border-olive placeholder:text-olive-muted/60">
@@ -278,7 +279,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                     <div>
                         <h3 class="text-base font-bold text-olive">주간 정규 · 예약 시간표 (월~일)</h3>
-                        <p class="text-xs text-olive-muted mt-0.5">고정 수강생과 유동/수강생 예약이 함께 정원(6명)에 반영됩니다.</p>
+                        <p id="schedule-helper-desc" class="text-xs text-olive-muted mt-0.5">고정 수강생과 유동/수강생 예약이 함께 정원(6명)에 반영됩니다. (+ 예약 / × 취소 가능)</p>
                     </div>
                     <div class="flex items-center gap-3 text-xs flex-wrap">
                         <span class="inline-flex items-center gap-1.5 text-olive-muted"><span class="w-2.5 h-2.5 rounded-full bg-olive"></span>고정반</span>
@@ -351,10 +352,10 @@
                 <i data-lucide="lock" class="w-5 h-5"></i>
             </div>
             <div>
-                <h3 class="text-base font-bold text-olive">원장님 관리 화면 잠금</h3>
-                <p class="text-xs text-olive-muted mt-1">관리자 PIN 번호를 입력해 주세요.</p>
+                <h3 id="pin-modal-title" class="text-base font-bold text-olive">원장님 · 강사 PIN 인증</h3>
+                <p id="pin-modal-desc" class="text-xs text-olive-muted mt-1">원장님(0505) 또는 강사님(1111) PIN을 입력해 주세요.</p>
             </div>
-            <input id="pin-input" type="password" maxlength="8" placeholder="PIN 입력" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory text-center text-sm tracking-widest focus:outline-none focus:border-olive">
+            <input id="pin-input" type="password" maxlength="8" placeholder="PIN 입력 (원장 0505 / 강사 1111)" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory text-center text-sm tracking-widest focus:outline-none focus:border-olive">
             <div class="flex gap-2">
                 <button type="button" onclick="closePinModal()" class="flex-1 py-2 rounded-xl border border-sand text-olive text-xs font-semibold">예약창 보기</button>
                 <button type="button" onclick="verifyAdminPin()" class="flex-1 py-2 rounded-xl bg-olive text-ivory text-xs font-semibold">확인</button>
@@ -494,6 +495,7 @@
             const SUPABASE_URL = 'https://jncyutipakdxulemhwve.supabase.co';
             const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuY3l1dGlwYWtkeHVsZW1od3ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTcwMTUsImV4cCI6MjExMjM5MzAxNX0.UDxam-q3t5qcdlbApbSig1leRHno9TVSfyoVjk1HX0s';
             const ADMIN_PIN = '0505';
+            const STAFF_PIN = '1111';
             const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
             const TICKET_PLANS = [
                 { name: '자유 클래스 4회', category: '자유 클래스', sessions: 4 },
@@ -542,12 +544,70 @@
                 return data;
             }
 
+            // role: 'public' | 'staff' | 'admin'
+            const savedRole = sessionStorage.getItem('ohour_role') || (sessionStorage.getItem('ohour_admin_unlocked') === '1' ? 'admin' : 'public');
+
             let state = {
-                students: [], bookings: [], logs: [], activeTab: 'dashboard',
+                students: [], bookings: [], logs: [],
+                role: savedRole,
+                activeTab: savedRole === 'admin' ? 'dashboard' : (savedRole === 'staff' ? 'schedule' : 'booking'),
                 categoryFilter: '전체', searchQuery: '',
-                adminUnlocked: sessionStorage.getItem('ohour_admin_unlocked') === '1',
                 pendingTabAfterPin: null
             };
+
+            function isAdmin() { return state.role === 'admin'; }
+            function isStaff() { return state.role === 'staff'; }
+            function canAccessTab(tabName) {
+                if (tabName === 'booking') return true;
+                if (tabName === 'schedule') return state.role === 'admin' || state.role === 'staff';
+                return state.role === 'admin';
+            }
+
+            function applyRoleChrome() {
+                const roleLabel = document.getElementById('role-badge-label');
+                const mobileAdd = document.getElementById('mobile-add-btn');
+                const sidebarAdd = document.getElementById('sidebar-add-btn');
+                const searchWrap = document.getElementById('search-box-wrap');
+                const lockBtn = document.getElementById('lock-action-btn');
+                const staffBadge = document.getElementById('staff-nav-badge');
+                const helperDesc = document.getElementById('schedule-helper-desc');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const reqRole = btn.dataset.role;
+                    if (state.role === 'admin') {
+                        btn.classList.remove('hidden');
+                    } else if (state.role === 'staff') {
+                        btn.classList.toggle('hidden', !(reqRole === 'staff' || reqRole === 'public'));
+                    } else {
+                        btn.classList.toggle('hidden', reqRole !== 'public');
+                    }
+                });
+
+                if (state.role === 'admin') {
+                    roleLabel.textContent = '원장님 모드 · 중랑구 면목';
+                    mobileAdd?.classList.remove('hidden');
+                    sidebarAdd?.classList.remove('hidden');
+                    searchWrap?.classList.remove('hidden');
+                    staffBadge?.classList.add('hidden');
+                    lockBtn.textContent = '권한 변경 · 잠금';
+                    if (helperDesc) helperDesc.textContent = '고정 수강생과 유동/수강생 예약이 함께 정원(6명)에 반영됩니다. (+ 예약 / × 취소 가능)';
+                } else if (state.role === 'staff') {
+                    roleLabel.textContent = '강사님 모드 · 주간시간표';
+                    mobileAdd?.classList.add('hidden');
+                    sidebarAdd?.classList.add('hidden');
+                    searchWrap?.classList.add('hidden');
+                    staffBadge?.classList.remove('hidden');
+                    lockBtn.textContent = '로그아웃 · PIN';
+                    if (helperDesc) helperDesc.textContent = '강사님 시간표 화면입니다. 방문 예약 추가(+ 예약)와 취소(×)가 가능합니다.';
+                } else {
+                    roleLabel.textContent = '수강생 예약 화면';
+                    mobileAdd?.classList.add('hidden');
+                    sidebarAdd?.classList.add('hidden');
+                    searchWrap?.classList.add('hidden');
+                    staffBadge?.classList.add('hidden');
+                    lockBtn.textContent = '원장·강사 PIN';
+                }
+            }
 
             function safeCreateIcons() {
                 try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (_) {}
@@ -636,6 +696,8 @@
             function openPinModal(targetTab) {
                 state.pendingTabAfterPin = targetTab;
                 document.getElementById('pin-input').value = '';
+                document.getElementById('pin-modal-title').textContent = '원장님 · 강사 PIN 인증';
+                document.getElementById('pin-modal-desc').textContent = '원장님(0505) 또는 강사님(1111) PIN을 입력해 주세요.';
                 const modal = document.getElementById('pin-modal');
                 modal.classList.remove('hidden'); modal.classList.add('flex');
                 setTimeout(() => document.getElementById('pin-input').focus(), 50);
@@ -643,31 +705,63 @@
             function closePinModal() {
                 document.getElementById('pin-modal').classList.add('hidden');
                 document.getElementById('pin-modal').classList.remove('flex');
-                switchTab('booking');
+                if (!canAccessTab(state.activeTab)) {
+                    switchTab('booking');
+                }
             }
             function verifyAdminPin() {
-                if (document.getElementById('pin-input').value.trim() === ADMIN_PIN) {
-                    state.adminUnlocked = true;
+                const pin = document.getElementById('pin-input').value.trim();
+                const requestedTab = state.pendingTabAfterPin;
+                state.pendingTabAfterPin = null;
+
+                if (pin === ADMIN_PIN) {
+                    state.role = 'admin';
+                    sessionStorage.setItem('ohour_role', 'admin');
                     sessionStorage.setItem('ohour_admin_unlocked', '1');
                     document.getElementById('pin-modal').classList.add('hidden');
                     document.getElementById('pin-modal').classList.remove('flex');
-                    const next = state.pendingTabAfterPin || 'dashboard';
-                    state.pendingTabAfterPin = null;
-                    switchTab(next);
+                    applyRoleChrome();
+                    switchTab(requestedTab || 'dashboard');
                     showToast('원장님 관리 화면이 열렸습니다.');
-                } else { showToast('PIN 번호가 일치하지 않습니다.'); }
+                } else if (pin === STAFF_PIN) {
+                    state.role = 'staff';
+                    sessionStorage.setItem('ohour_role', 'staff');
+                    sessionStorage.removeItem('ohour_admin_unlocked');
+                    document.getElementById('pin-modal').classList.add('hidden');
+                    document.getElementById('pin-modal').classList.remove('flex');
+                    applyRoleChrome();
+                    switchTab('schedule');
+                    showToast('강사님 주간시간표 화면이 열렸습니다.');
+                } else {
+                    showToast('PIN 번호가 일치하지 않습니다. (원장 0505 / 강사 1111)');
+                }
             }
-            function lockAdminView() {
-                state.adminUnlocked = false;
-                sessionStorage.removeItem('ohour_admin_unlocked');
-                switchTab('booking');
-                showToast('관리자 화면이 잠겼습니다.');
+            function handleLockOrPinAction() {
+                if (state.role === 'public') {
+                    openPinModal(null);
+                } else {
+                    state.role = 'public';
+                    sessionStorage.setItem('ohour_role', 'public');
+                    sessionStorage.removeItem('ohour_admin_unlocked');
+                    applyRoleChrome();
+                    switchTab('booking');
+                    showToast('예약 화면으로 전환되었습니다.');
+                }
             }
 
             function switchTab(tabName) {
-                if (tabName !== 'booking' && !state.adminUnlocked) { openPinModal(tabName); return; }
+                if (!canAccessTab(tabName)) {
+                    openPinModal(tabName);
+                    return;
+                }
                 state.activeTab = tabName;
-                const titles = { dashboard: '오늘의 아틀리에 현황', students: '수강생 명단 · 작품 진도', tickets: '수강권 · 회차 관리', schedule: '주간 시간표 · 정원 현황', booking: '수강생 수업 예약 신청' };
+                const titles = {
+                    dashboard: '오늘의 아틀리에 현황',
+                    students: '수강생 명단 · 작품 진도',
+                    tickets: '수강권 · 회차 관리',
+                    schedule: isStaff() ? '주간 시간표 · 정원 (강사)' : '주간 시간표 · 정원 현황',
+                    booking: '수강생 수업 예약 신청'
+                };
                 document.getElementById('page-title').textContent = titles[tabName] || '오워아트스튜디오';
                 ['dashboard', 'students', 'tickets', 'schedule', 'booking'].forEach(t => {
                     const sec = document.getElementById(`view-${t}`);
@@ -703,6 +797,7 @@
             }
 
             async function checkInStudent(studentId) {
+                if (!isAdmin()) return;
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 const today = getTodayStr();
@@ -718,6 +813,7 @@
             }
 
             async function undoCheckInToday(studentId) {
+                if (!isAdmin()) return;
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 const today = getTodayStr();
@@ -731,6 +827,7 @@
             }
 
             async function extendSessions(studentId, addCount) {
+                if (!isAdmin()) return;
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 st.remaining += addCount; st.total += addCount;
@@ -741,6 +838,7 @@
             }
 
             function copyRenewalNotice(studentId) {
+                if (!isAdmin()) return;
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 const scheduleInfo = st.day === '자유' ? '자유 예약' : `${st.day}요일 ${st.time}`;
@@ -795,6 +893,7 @@
             }
 
             function renderAll() {
+                applyRoleChrome();
                 const now = new Date();
                 const dayChar = DAYS_KO[now.getDay()];
                 document.getElementById('current-date-label').textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${dayChar}요일)`;
@@ -822,15 +921,20 @@
                 if (expiringStudents.length > 0) { alertBadge.textContent = expiringStudents.length; alertBadge.classList.remove('hidden'); }
                 else { alertBadge.classList.add('hidden'); }
 
-                renderDashboard();
-                renderStudents();
-                renderTickets();
-                renderSchedule();
+                if (isAdmin()) {
+                    renderDashboard();
+                    renderStudents();
+                    renderTickets();
+                }
+                if (isAdmin() || isStaff()) {
+                    renderSchedule();
+                }
                 if (state.activeTab === 'booking') renderSelfBookingSlotPreview();
                 safeCreateIcons();
             }
 
             function renderDashboard() {
+                if (!isAdmin()) return;
                 const dayChar = getTodayDayChar();
                 const todayStr = getTodayStr();
                 const filterMode = document.getElementById('day-filter-select').value;
@@ -904,6 +1008,7 @@
             }
 
             function renderStudents() {
+                if (!isAdmin()) return;
                 const statusFilter = document.getElementById('status-filter').value;
                 let list = getFilteredStudents();
                 if (state.categoryFilter !== '전체') list = list.filter(s => s.category === state.categoryFilter);
@@ -948,6 +1053,7 @@
             }
 
             function renderTickets() {
+                if (!isAdmin()) return;
                 const catalogGrid = document.getElementById('ticket-catalog-grid');
                 const groups = [
                     { title: '자유 클래스', items: ['자유 클래스 4회', '자유 클래스 8회', '자유 클래스 12회'] },
@@ -989,8 +1095,11 @@
             }
 
             function renderSchedule() {
+                if (!isAdmin() && !isStaff()) return;
                 const studioDays = ['월', '화', '수', '목', '금', '토', '일'];
                 const timeSlots = ['11:00', '14:00', '17:00', '19:30'];
+                const adminMode = isAdmin();
+
                 document.getElementById('weekly-schedule-grid').innerHTML = studioDays.map(day => {
                     const fixedDayStudents = state.students.filter(s => s.day === day);
                     const dayBookings = state.bookings.filter(b => b.day === day);
@@ -1014,8 +1123,11 @@
                                             </div>
                                         </div>
                                         ${currentCount === 0 ? `<p class="text-[11px] text-olive-muted/60">예약된 수강생 없음</p>` : `<div class="flex flex-wrap gap-1">
-                                            ${slotFixed.map(st => `<span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 hover:bg-olive hover:text-ivory text-olive font-medium transition-colors">${st.name} (${st.remaining}회)</span>`).join('')}
-                                            ${slotBookings.map(bk => `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold"><span>${bk.studentName || '예약자'} (${bk.bookingType === '수강생신청' ? '신청' : '유동'})</span><button type="button" onclick="removeBooking('${bk.id}')" class="hover:text-red-600 ml-0.5">×</button></span>`).join('')}
+                                            ${slotFixed.map(st => adminMode
+                                                ? `<span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 hover:bg-olive hover:text-ivory text-olive font-medium transition-colors">${st.name} (${st.remaining}회)</span>`
+                                                : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 text-olive font-medium">${st.name} (고정)</span>`
+                                            ).join('')}
+                                            ${slotBookings.map(bk => `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold"><span>${bk.studentName || '예약자'} (${bk.bookingType === '수강생신청' ? '신청' : '유동'})</span><button type="button" onclick="removeBooking('${bk.id}')" class="hover:text-red-600 ml-0.5" title="예약 취소">×</button></span>`).join('')}
                                         </div>`}
                                     </div>`;
                             }).join('')}</div>
@@ -1024,12 +1136,17 @@
             }
 
             function openBookingModal(day, time) {
+                if (!isAdmin() && !isStaff()) { openPinModal('schedule'); return; }
                 if (state.students.length === 0) { showToast('먼저 수강생을 등록해 주세요.'); return; }
                 document.getElementById('booking-modal-title').textContent = `${day}요일 ${time} · 방문 예약 추가`;
                 document.getElementById('booking-day').value = day;
                 document.getElementById('booking-time').value = time;
                 const sorted = [...state.students].sort((a, b) => (a.day === '자유' ? -1 : 1));
-                document.getElementById('booking-student-select').innerHTML = sorted.map(st => `<option value="${st.id}">${st.name} (${st.day === '자유' ? '자유예약' : st.day + ' ' + st.time} · 잔여 ${st.remaining}회)</option>`).join('');
+                document.getElementById('booking-student-select').innerHTML = sorted.map(st =>
+                    isAdmin()
+                        ? `<option value="${st.id}">${st.name} (${st.day === '자유' ? '자유예약' : st.day + ' ' + st.time} · 잔여 ${st.remaining}회)</option>`
+                        : `<option value="${st.id}">${st.name} (${st.day === '자유' ? '유동' : st.day + ' ' + st.time})</option>`
+                ).join('');
                 const modal = document.getElementById('booking-modal');
                 modal.classList.remove('hidden'); modal.classList.add('flex');
             }
@@ -1037,6 +1154,7 @@
 
             async function saveBookingForm(e) {
                 e.preventDefault();
+                if (!isAdmin() && !isStaff()) return;
                 const day = document.getElementById('booking-day').value;
                 const time = document.getElementById('booking-time').value;
                 const st = state.students.find(s => s.id === document.getElementById('booking-student-select').value);
@@ -1047,13 +1165,16 @@
                 closeBookingModal(); renderAll();
                 showToast(`${st.name}님이 ${day}요일 ${time} 정원에 추가되었습니다.`);
                 await insertBookingCloud(newBk);
-                await addLog(`임시 방문 예약: ${st.name} (${day}요일 ${time})`);
+                await addLog(`방문 예약 추가(${isStaff() ? '강사' : '원장'}): ${st.name} (${day}요일 ${time})`);
             }
 
             async function removeBooking(bookingId) {
+                if (!isAdmin() && !isStaff()) { openPinModal('schedule'); return; }
+                const target = state.bookings.find(b => b.id === bookingId);
                 state.bookings = state.bookings.filter(b => b.id !== bookingId);
                 renderAll(); showToast('예약이 취소되었습니다.');
                 await deleteBookingCloud(bookingId);
+                if (target) await addLog(`방문 예약 취소(${isStaff() ? '강사' : '원장'}): ${target.studentName} (${target.day}요일 ${target.time})`);
             }
 
             function handleTicketSelectChange() {
@@ -1072,7 +1193,7 @@
             }
 
             function openAddStudentModal() {
-                if (!state.adminUnlocked) { openPinModal('students'); return; }
+                if (!isAdmin()) { openPinModal('students'); return; }
                 document.getElementById('modal-title').textContent = '신규 수강생 등록';
                 document.getElementById('form-student-id').value = '';
                 document.getElementById('form-name').value = '';
@@ -1089,7 +1210,7 @@
             }
 
             function openEditStudentModal(id) {
-                if (!state.adminUnlocked) { openPinModal(state.activeTab); return; }
+                if (!isAdmin()) { openPinModal(state.activeTab); return; }
                 const st = state.students.find(s => s.id === id);
                 if (!st) return;
                 document.getElementById('modal-title').textContent = `${st.name} 수강생 정보 수정`;
@@ -1110,6 +1231,7 @@
 
             async function saveStudentForm(e) {
                 e.preventDefault();
+                if (!isAdmin()) return;
                 const id = document.getElementById('form-student-id').value;
                 const name = document.getElementById('form-name').value.trim();
                 const phone = document.getElementById('form-phone').value.trim();
@@ -1138,6 +1260,7 @@
             }
 
             async function deleteCurrentStudent() {
+                if (!isAdmin()) return;
                 const id = document.getElementById('form-student-id').value;
                 const st = state.students.find(s => s.id === id);
                 if (!st || !confirm(`${st.name} 수강생을 명단에서 삭제하시겠습니까?`)) return;
@@ -1152,22 +1275,12 @@
                 extendSessions, copyRenewalNotice, openAddStudentModal, openEditStudentModal, closeStudentModal,
                 saveStudentForm, deleteCurrentStudent, openBookingModal, closeBookingModal, saveBookingForm,
                 removeBooking, handleTicketSelectChange, handleDaySelectChange, submitStudentSelfBooking,
-                renderSelfBookingSlotPreview, openPinModal, closePinModal, verifyAdminPin, lockAdminView,
+                renderSelfBookingSlotPreview, openPinModal, closePinModal, verifyAdminPin, handleLockOrPinAction,
                 syncFromCloud, renderAll, renderDashboard, renderStudents, renderTickets, renderSchedule
             });
 
-            if (!state.adminUnlocked) {
-                state.activeTab = 'booking';
-                ['dashboard', 'students', 'tickets', 'schedule'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
-                document.getElementById('view-booking').classList.remove('hidden');
-                document.getElementById('page-title').textContent = '수강생 수업 예약 신청';
-                document.querySelectorAll('.nav-btn').forEach(btn => {
-                    const isTarget = btn.dataset.tab === 'booking';
-                    btn.classList.toggle('tab-active', isTarget);
-                    btn.classList.toggle('tab-inactive', !isTarget);
-                });
-            }
-
+            applyRoleChrome();
+            switchTab(state.activeTab);
             renderAll();
             syncFromCloud(false);
         })();
