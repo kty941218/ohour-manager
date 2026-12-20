@@ -185,7 +185,7 @@
                                 <span>오늘의 출석 체크</span>
                                 <span id="today-day-badge" class="text-xs px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold"></span>
                             </h3>
-                            <p class="text-xs text-olive-muted mt-0.5">고정반과 자유 예약 수강생 모두 출석 버튼을 누르면 잔여 회차가 1회 차감됩니다.</p>
+                            <p class="text-xs text-olive-muted mt-0.5">출석 처리 시 잔여 회차 1회 차감 · 결석 처리 시 회차 차감 없이 결석 기록만 남깁니다.</p>
                         </div>
                         <select id="day-filter-select" onchange="renderDashboard()" class="text-xs px-3 py-1.5 rounded-lg border border-sand bg-ivory text-olive font-medium focus:outline-none">
                             <option value="TODAY_AND_FLEX">오늘 수업 + 자유예약</option>
@@ -210,7 +210,7 @@
 
                     <div class="bg-ivory-surface rounded-2xl border border-sand shadow-card overflow-hidden">
                         <div class="p-4 border-b border-sand flex items-center justify-between">
-                            <h3 class="text-sm font-bold text-olive">최근 출석 · 예약 로그</h3>
+                            <h3 class="text-sm font-bold text-olive">최근 출석 · 결석 · 예약 로그</h3>
                             <span class="text-[11px] text-olive-muted">실시간 동기화</span>
                         </div>
                         <div id="recent-logs-list" class="p-4 space-y-3 max-h-72 overflow-y-auto"></div>
@@ -279,11 +279,12 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                     <div>
                         <h3 class="text-base font-bold text-olive">주간 정규 · 예약 시간표 (월~일)</h3>
-                        <p id="schedule-helper-desc" class="text-xs text-olive-muted mt-0.5">고정 수강생과 유동/수강생 예약이 함께 정원(6명)에 반영됩니다. (+ 예약 / × 취소 가능)</p>
+                        <p id="schedule-helper-desc" class="text-xs text-olive-muted mt-0.5">출석은 회차 -1 차감, 결석은 회차 차감 없이 결석 기록만 남깁니다.</p>
                     </div>
                     <div class="flex items-center gap-3 text-xs flex-wrap">
                         <span class="inline-flex items-center gap-1.5 text-olive-muted"><span class="w-2.5 h-2.5 rounded-full bg-olive"></span>고정반</span>
-                        <span class="inline-flex items-center gap-1.5 text-mustard-dark font-medium"><span class="w-2.5 h-2.5 rounded-full bg-mustard"></span>유동/예약 · 마감임박(5~6명)</span>
+                        <span class="inline-flex items-center gap-1.5 text-mustard-dark font-medium"><span class="w-2.5 h-2.5 rounded-full bg-mustard"></span>유동/예약</span>
+                        <span class="inline-flex items-center gap-1.5 text-rose-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>결석(미차감)</span>
                     </div>
                 </div>
                 <div id="weekly-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -519,12 +520,12 @@
             function getTodayDayChar() { return DAYS_KO[new Date().getDay()]; }
 
             const DEFAULT_STUDENTS = [
-                { id: 'st-1', name: '윤지민', phone: '010-4821-1904', ticketName: '자유 클래스 8회', category: '자유 클래스', day: '자유', time: '자유', remaining: 1, total: 8, memo: '아크릴 나이프 텍스처 백드롭 페인팅 진행중 · 유동 방문', lastAttended: '2026-11-30', attendedDates: ['2026-11-30'] },
-                { id: 'st-2', name: '박현우', phone: '010-9103-7742', ticketName: '기초 유화 5회', category: '유화', day: getTodayDayChar(), time: '19:30', remaining: 4, total: 5, memo: '기초 유화 정물 구도 스케치 완료 · 린시드 오일 농도 조절 연습중', lastAttended: '2026-12-01', attendedDates: ['2026-12-01'] },
-                { id: 'st-3', name: '최수아', phone: '010-3392-5108', ticketName: '디지털 드로잉 6회', category: '디지털 드로잉', day: '토', time: '11:00', remaining: 3, total: 6, memo: '프로크리에이트 패턴 디자인 및 굿즈 엽서 시안 작업중', lastAttended: '2026-12-05', attendedDates: ['2026-12-05'] },
-                { id: 'st-4', name: '이정훈', phone: '010-6754-8820', ticketName: '기초 드로잉 4회', category: '드로잉', day: '금', time: '14:00', remaining: 1, total: 4, memo: '연필 소묘 기본 명암 단계 마무리 · 다음 회차 펜 드로잉 진입 예정', lastAttended: '2026-12-04', attendedDates: ['2026-12-04'] },
-                { id: 'st-5', name: '정하은', phone: '010-2287-4091', ticketName: '중급 유화 5회', category: '유화', day: '자유', time: '자유', remaining: 2, total: 5, memo: '유화 인물 풍경 10호 캔버스 밑색 작업 완료 · 평일 오후 위주 유동 방문', lastAttended: '2026-12-06', attendedDates: ['2026-12-06'] },
-                { id: 'st-6', name: '김순자', phone: '010-5192-3048', ticketName: '시니어 클래스 4회', category: '시니어 클래스', day: '수', time: '11:00', remaining: 3, total: 4, memo: '수채화 꽃 정물화 스케치 및 채색 기초 진행중', lastAttended: '2026-12-02', attendedDates: ['2026-12-02'] }
+                { id: 'st-1', name: '윤지민', phone: '010-4821-1904', ticketName: '자유 클래스 8회', category: '자유 클래스', day: '자유', time: '자유', remaining: 1, total: 8, memo: '아크릴 나이프 텍스처 백드롭 페인팅 진행중 · 유동 방문', lastAttended: '2026-11-30', attendedDates: ['2026-11-30'], absentDates: [] },
+                { id: 'st-2', name: '박현우', phone: '010-9103-7742', ticketName: '기초 유화 5회', category: '유화', day: getTodayDayChar(), time: '19:30', remaining: 4, total: 5, memo: '기초 유화 정물 구도 스케치 완료 · 린시드 오일 농도 조절 연습중', lastAttended: '2026-12-01', attendedDates: ['2026-12-01'], absentDates: [] },
+                { id: 'st-3', name: '최수아', phone: '010-3392-5108', ticketName: '디지털 드로잉 6회', category: '디지털 드로잉', day: '토', time: '11:00', remaining: 3, total: 6, memo: '프로크리에이트 패턴 디자인 및 굿즈 엽서 시안 작업중', lastAttended: '2026-12-05', attendedDates: ['2026-12-05'], absentDates: [] },
+                { id: 'st-4', name: '이정훈', phone: '010-6754-8820', ticketName: '기초 드로잉 4회', category: '드로잉', day: '금', time: '14:00', remaining: 1, total: 4, memo: '연필 소묘 기본 명암 단계 마무리 · 다음 회차 펜 드로잉 진입 예정', lastAttended: '2026-12-04', attendedDates: ['2026-12-04'], absentDates: [] },
+                { id: 'st-5', name: '정하은', phone: '010-2287-4091', ticketName: '중급 유화 5회', category: '유화', day: '자유', time: '자유', remaining: 2, total: 5, memo: '유화 인물 풍경 10호 캔버스 밑색 작업 완료 · 평일 오후 위주 유동 방문', lastAttended: '2026-12-06', attendedDates: ['2026-12-06'], absentDates: [] },
+                { id: 'st-6', name: '김순자', phone: '010-5192-3048', ticketName: '시니어 클래스 4회', category: '시니어 클래스', day: '수', time: '11:00', remaining: 3, total: 4, memo: '수채화 꽃 정물화 스케치 및 채색 기초 진행중', lastAttended: '2026-12-02', attendedDates: ['2026-12-02'], absentDates: [] }
             ];
 
             async function restRequest(path, { method = 'GET', body = null, query = '', prefer = '' } = {}) {
@@ -589,7 +590,7 @@
                     searchWrap?.classList.remove('hidden');
                     staffBadge?.classList.add('hidden');
                     lockBtn.textContent = '권한 변경 · 잠금';
-                    if (helperDesc) helperDesc.textContent = '고정 수강생과 유동/수강생 예약이 함께 정원(6명)에 반영됩니다. (+ 예약 / × 취소 가능)';
+                    if (helperDesc) helperDesc.textContent = '고정·예약 인원 모두 출석(-1회) 또는 결석(차감 없음) 체크가 가능합니다.';
                 } else if (state.role === 'staff') {
                     roleLabel.textContent = '강사님 모드 · 주간시간표';
                     mobileAdd?.classList.add('hidden');
@@ -597,7 +598,7 @@
                     searchWrap?.classList.add('hidden');
                     staffBadge?.classList.remove('hidden');
                     lockBtn.textContent = '로그아웃 · PIN';
-                    if (helperDesc) helperDesc.textContent = '강사님 시간표 화면입니다. 방문 예약 추가(+ 예약)와 취소(×)가 가능합니다.';
+                    if (helperDesc) helperDesc.textContent = '강사님 시간표입니다. 예약 추가/취소 및 출석(-1회)·결석(미차감) 체크가 가능합니다.';
                 } else {
                     roleLabel.textContent = '수강생 예약 화면';
                     mobileAdd?.classList.add('hidden');
@@ -613,10 +614,21 @@
             }
 
             function mapStudentFromDb(r) {
-                return { id: r.id, name: r.name, phone: r.phone || '', ticketName: r.ticket_name, category: r.category, day: r.day, time: r.time, remaining: r.remaining, total: r.total, memo: r.memo || '', lastAttended: r.last_attended || '-', attendedDates: Array.isArray(r.attended_dates) ? r.attended_dates : [] };
+                return {
+                    id: r.id, name: r.name, phone: r.phone || '', ticketName: r.ticket_name,
+                    category: r.category, day: r.day, time: r.time, remaining: r.remaining,
+                    total: r.total, memo: r.memo || '', lastAttended: r.last_attended || '-',
+                    attendedDates: Array.isArray(r.attended_dates) ? r.attended_dates : [],
+                    absentDates: Array.isArray(r.absent_dates) ? r.absent_dates : []
+                };
             }
             function mapStudentToDb(s) {
-                return { id: s.id, name: s.name, phone: s.phone || '', ticket_name: s.ticketName, category: s.category, day: s.day, time: s.time, remaining: s.remaining, total: s.total, memo: s.memo || '', last_attended: s.lastAttended || '-', attended_dates: s.attendedDates || [] };
+                return {
+                    id: s.id, name: s.name, phone: s.phone || '', ticket_name: s.ticketName,
+                    category: s.category, day: s.day, time: s.time, remaining: s.remaining,
+                    total: s.total, memo: s.memo || '', last_attended: s.lastAttended || '-',
+                    attended_dates: s.attendedDates || []
+                };
             }
             function mapBookingFromDb(r) {
                 return { id: r.id, studentId: r.student_id || null, studentName: r.student_name, phone: r.phone || '', day: r.day, time: r.time, bookingType: r.booking_type || '유동', status: r.status || '확정' };
@@ -644,7 +656,14 @@
                         state.bookings = [{ id: 'bk-1', studentId: 'st-1', studentName: '윤지민', phone: '010-4821-1904', day: getTodayDayChar(), time: '14:00', bookingType: '유동', status: '확정' }];
                         state.logs = seedLogs;
                     } else {
-                        state.students = stRows.map(mapStudentFromDb);
+                        const localAbsents = new Map(state.students.map(s => [s.id, s.absentDates || []]));
+                        state.students = stRows.map(r => {
+                            const m = mapStudentFromDb(r);
+                            if (localAbsents.has(m.id) && localAbsents.get(m.id).length > 0) {
+                                m.absentDates = localAbsents.get(m.id);
+                            }
+                            return m;
+                        });
                         state.bookings = (bkRows || []).map(mapBookingFromDb);
                         state.logs = (lgRows || []).map(r => ({ id: r.id, text: r.text, time: r.time }));
                     }
@@ -672,6 +691,16 @@
                 try { await restRequest('bookings', { method: 'POST', body: [mapBookingToDb(bk)], prefer: 'resolution=merge-duplicates,return=minimal' }); }
                 catch (e) { console.error(e); showToast('예약 저장 오류'); }
             }
+            async function updateBookingStatusCloud(bk) {
+                try {
+                    await restRequest('bookings', {
+                        method: 'PATCH',
+                        query: `id=eq.${encodeURIComponent(bk.id)}`,
+                        body: { status: bk.status },
+                        prefer: 'return=minimal'
+                    });
+                } catch (e) { console.error(e); }
+            }
             async function deleteBookingCloud(id) {
                 try { await restRequest('bookings', { method: 'DELETE', query: `id=eq.${encodeURIComponent(id)}` }); } catch (e) { console.error(e); }
             }
@@ -680,7 +709,7 @@
                 const logItem = { id: 'lg-' + Date.now(), text, time: `오늘 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` };
                 state.logs.unshift(logItem);
                 if (state.logs.length > 30) state.logs.pop();
-                renderDashboard();
+                if (isAdmin()) renderDashboard();
                 try { await restRequest('logs', { method: 'POST', body: [logItem], prefer: 'return=minimal' }); } catch (_) {}
             }
 
@@ -796,23 +825,33 @@
             }
 
             async function checkInStudent(studentId) {
-                if (!isAdmin()) return;
+                if (!isAdmin() && !isStaff()) { openPinModal('schedule'); return; }
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 const today = getTodayStr();
                 if (st.attendedDates && st.attendedDates.includes(today)) { showToast(`${st.name} 수강생은 오늘 이미 출석 처리되었습니다.`); return; }
-                if (st.remaining <= 0) { showToast(`${st.name} 수강생의 잔여 회차가 0회입니다. 먼저 수강권을 연장해 주세요.`); return; }
-                st.remaining -= 1; st.lastAttended = today;
+                if (st.remaining <= 0) { showToast(`${st.name} 수강생의 잔여 회차가 0회입니다.`); return; }
+                st.remaining -= 1;
+                st.lastAttended = today;
                 if (!st.attendedDates) st.attendedDates = [];
                 st.attendedDates.push(today);
+                if (st.absentDates) st.absentDates = st.absentDates.filter(d => d !== today);
+
+                state.bookings.forEach(bk => {
+                    if (bk.studentId === studentId && bk.day === getTodayDayChar()) {
+                        bk.status = '출석';
+                        updateBookingStatusCloud(bk);
+                    }
+                });
+
                 renderAll();
                 showToast(`${st.name}님 출석 처리 완료 (잔여 ${st.remaining}회)`);
                 await upsertStudentCloud(st);
-                await addLog(`${st.name} 수강생 출석 완료 (잔여 ${st.remaining}회)`);
+                await addLog(`${st.name} 수강생 출석 완료(${isStaff() ? '강사' : '원장'} · 잔여 ${st.remaining}회)`);
             }
 
             async function undoCheckInToday(studentId) {
-                if (!isAdmin()) return;
+                if (!isAdmin() && !isStaff()) return;
                 const st = state.students.find(s => s.id === studentId);
                 if (!st) return;
                 const today = getTodayStr();
@@ -823,6 +862,66 @@
                 showToast(`${st.name}님 오늘 출석이 취소되었습니다.`);
                 await upsertStudentCloud(st);
                 await addLog(`${st.name} 수강생 오늘 출석 취소 (잔여 ${st.remaining}회 복구)`);
+            }
+
+            async function markAbsentStudent(studentId, day, time) {
+                if (!isAdmin() && !isStaff()) { openPinModal('schedule'); return; }
+                const st = state.students.find(s => s.id === studentId);
+                if (!st) return;
+                const today = getTodayStr();
+                if (!st.absentDates) st.absentDates = [];
+                const alreadyAbsent = st.absentDates.includes(today);
+                if (alreadyAbsent) {
+                    st.absentDates = st.absentDates.filter(d => d !== today);
+                    renderAll();
+                    showToast(`${st.name}님 결석 표시가 해제되었습니다.`);
+                    await addLog(`${st.name} 수강생 결석 해제(${isStaff() ? '강사' : '원장'} · 회차 변동 없음)`);
+                } else {
+                    st.absentDates.push(today);
+                    renderAll();
+                    showToast(`${st.name}님 결석 처리 완료 (회차 차감 없음)`);
+                    await addLog(`${st.name} 수강생 결석(${isStaff() ? '강사' : '원장'} · ${day} ${time} · 차감 없음)`);
+                }
+            }
+
+            async function toggleBookingAttendance(bookingId, targetStatus) {
+                if (!isAdmin() && !isStaff()) { openPinModal('schedule'); return; }
+                const bk = state.bookings.find(b => b.id === bookingId);
+                if (!bk) return;
+
+                if (targetStatus === '출석') {
+                    if (bk.status === '출석') return;
+                    bk.status = '출석';
+                    if (bk.studentId) {
+                        const st = state.students.find(s => s.id === bk.studentId);
+                        const today = getTodayStr();
+                        if (st && st.remaining > 0 && !(st.attendedDates || []).includes(today)) {
+                            st.remaining -= 1;
+                            st.lastAttended = today;
+                            st.attendedDates = [...(st.attendedDates || []), today];
+                            st.absentDates = (st.absentDates || []).filter(d => d !== today);
+                            await upsertStudentCloud(st);
+                        }
+                    }
+                    renderAll();
+                    showToast(`${bk.studentName}님 출석 처리 완료`);
+                    await updateBookingStatusCloud(bk);
+                    await addLog(`예약 출석(${isStaff() ? '강사' : '원장'}): ${bk.studentName} (${bk.day} ${bk.time})`);
+                } else {
+                    const nextStatus = bk.status === '결석' ? '확정' : '결석';
+                    bk.status = nextStatus;
+                    if (nextStatus === '결석' && bk.studentId) {
+                        const st = state.students.find(s => s.id === bk.studentId);
+                        const today = getTodayStr();
+                        if (st) {
+                            st.absentDates = Array.from(new Set([...(st.absentDates || []), today]));
+                        }
+                    }
+                    renderAll();
+                    showToast(nextStatus === '결석' ? `${bk.studentName}님 결석 처리 (회차 차감 없음)` : `${bk.studentName}님 결석 해제`);
+                    await updateBookingStatusCloud(bk);
+                    await addLog(`예약 ${nextStatus}(${isStaff() ? '강사' : '원장'} · 차감 없음): ${bk.studentName} (${bk.day} ${bk.time})`);
+                }
             }
 
             async function extendSessions(studentId, addCount) {
@@ -957,6 +1056,7 @@
                 } else {
                     container.innerHTML = list.map(st => {
                         const isAttendedToday = st.attendedDates && st.attendedDates.includes(todayStr);
+                        const isAbsentToday = st.absentDates && st.absentDates.includes(todayStr);
                         const isLow = st.remaining <= 1;
                         const ticketLabel = st.ticketName || st.category;
                         const todayBk = todayBookings.find(b => b.studentId === st.id);
@@ -973,7 +1073,7 @@
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-bold text-sm text-charcoal">${st.name}</span>
                                             <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-medium">${ticketLabel}</span>
-                                            ${isFlex ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">유동</span>` : ''}
+                                            ${isAbsentToday ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold">결석(미차감)</span>` : ''}
                                             <span class="text-[11px] px-2 py-0.5 rounded-md font-semibold ${isLow ? 'bg-mustard-pale text-mustard-dark' : 'bg-ivory-deep text-olive-muted'}">잔여 ${st.remaining}/${st.total}회</span>
                                         </div>
                                         <p class="text-xs text-olive-muted mt-1 truncate">${st.memo || '등록된 작품 메모가 없습니다.'}</p>
@@ -981,7 +1081,8 @@
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
                                     <button type="button" onclick="openEditStudentModal('${st.id}')" class="p-2 rounded-lg border border-sand text-olive-muted hover:text-olive hover:bg-ivory" title="상세 · 메모 수정"><i data-lucide="file-edit" class="w-4 h-4"></i></button>
-                                    ${isAttendedToday ? `<button type="button" onclick="undoCheckInToday('${st.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-100"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>출석 완료 (취소)</span></button>` : `<button type="button" onclick="checkInStudent('${st.id}')" class="px-3.5 py-2 rounded-xl bg-olive hover:bg-olive-light text-ivory text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-mustard-light"></i><span>출석 처리 (-1회)</span></button>`}
+                                    <button type="button" onclick="markAbsentStudent('${st.id}', '${badgeDay}', '${badgeTime}')" class="px-3 py-2 rounded-xl border ${isAbsentToday ? 'bg-rose-100 border-rose-300 text-rose-700' : 'border-sand text-olive-muted hover:bg-ivory'} text-xs font-semibold">${isAbsentToday ? '결석 해제' : '결석'}</button>
+                                    ${isAttendedToday ? `<button type="button" onclick="undoCheckInToday('${st.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-100"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>출석 완료</span></button>` : `<button type="button" onclick="checkInStudent('${st.id}')" class="px-3.5 py-2 rounded-xl bg-olive hover:bg-olive-light text-ivory text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-mustard-light"></i><span>출석 (-1)</span></button>`}
                                 </div>
                             </div>`;
                     }).join('');
@@ -1031,7 +1132,6 @@
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <h4 class="text-base font-bold text-charcoal">${st.name}</h4>
                                             <span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale text-olive font-semibold">${ticketLabel}</span>
-                                            ${st.day === '자유' ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold">유동</span>` : ''}
                                         </div>
                                         <p class="text-xs text-olive-muted mt-1">${scheduleText} · ${st.phone || '연락처 미등록'}</p>
                                     </div>
@@ -1097,6 +1197,7 @@
                 if (!isAdmin() && !isStaff()) return;
                 const studioDays = ['월', '화', '수', '목', '금', '토', '일'];
                 const timeSlots = ['11:00', '14:00', '17:00', '19:30'];
+                const todayStr = getTodayStr();
                 const adminMode = isAdmin();
 
                 document.getElementById('weekly-schedule-grid').innerHTML = studioDays.map(day => {
@@ -1121,12 +1222,32 @@
                                                 <button type="button" onclick="openBookingModal('${day}', '${time}')" class="text-[10px] px-1.5 py-0.5 rounded bg-ivory-deep hover:bg-olive hover:text-ivory text-olive font-semibold transition-colors">+ 예약</button>
                                             </div>
                                         </div>
-                                        ${currentCount === 0 ? `<p class="text-[11px] text-olive-muted/60">예약된 수강생 없음</p>` : `<div class="flex flex-wrap gap-1">
-                                            ${slotFixed.map(st => adminMode
-                                                ? `<span onclick="openEditStudentModal('${st.id}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 hover:bg-olive hover:text-ivory text-olive font-medium transition-colors">${st.name} (${st.remaining}회)</span>`
-                                                : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-olive-pale/80 text-olive font-medium">${st.name} (고정)</span>`
-                                            ).join('')}
-                                            ${slotBookings.map(bk => `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-mustard-pale text-mustard-dark font-semibold"><span>${bk.studentName || '예약자'} (${bk.bookingType === '수강생신청' ? '신청' : '유동'})</span><button type="button" onclick="removeBooking('${bk.id}')" class="hover:text-red-600 ml-0.5" title="예약 취소">×</button></span>`).join('')}
+                                        ${currentCount === 0 ? `<p class="text-[11px] text-olive-muted/60">예약된 수강생 없음</p>` : `<div class="space-y-1.5">
+                                            ${slotFixed.map(st => {
+                                                const isAttended = (st.attendedDates || []).includes(todayStr);
+                                                const isAbsent = (st.absentDates || []).includes(todayStr);
+                                                return `
+                                                    <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg ${isAbsent ? 'bg-rose-50 border border-rose-200' : 'bg-olive-pale/70'} text-[11px]">
+                                                        <span class="font-medium text-olive truncate">${st.name}${adminMode ? ` (${st.remaining}회)` : ' (고정)'}${isAbsent ? ' · 결석' : ''}</span>
+                                                        <div class="flex items-center gap-1 shrink-0">
+                                                            <button type="button" onclick="checkInStudent('${st.id}')" class="px-1.5 py-0.5 rounded ${isAttended ? 'bg-emerald-600 text-white' : 'bg-olive text-ivory'} text-[10px] font-semibold">${isAttended ? '출석됨' : '출석'}</button>
+                                                            <button type="button" onclick="markAbsentStudent('${st.id}', '${day}', '${time}')" class="px-1.5 py-0.5 rounded ${isAbsent ? 'bg-rose-600 text-white' : 'bg-white border border-sand text-rose-700'} text-[10px] font-semibold">${isAbsent ? '결석됨' : '결석'}</button>
+                                                        </div>
+                                                    </div>`;
+                                            }).join('')}
+                                            ${slotBookings.map(bk => {
+                                                const isAbsent = bk.status === '결석';
+                                                const isAttended = bk.status === '출석';
+                                                return `
+                                                    <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg ${isAbsent ? 'bg-rose-50 border border-rose-200' : 'bg-mustard-pale/80'} text-[11px]">
+                                                        <span class="font-semibold ${isAbsent ? 'text-rose-700' : 'text-mustard-dark'} truncate">${bk.studentName || '예약자'} (${bk.bookingType === '수강생신청' ? '신청' : '유동'})${isAbsent ? ' · 결석' : ''}</span>
+                                                        <div class="flex items-center gap-1 shrink-0">
+                                                            <button type="button" onclick="toggleBookingAttendance('${bk.id}', '출석')" class="px-1.5 py-0.5 rounded ${isAttended ? 'bg-emerald-600 text-white' : 'bg-olive text-ivory'} text-[10px] font-semibold">${isAttended ? '출석됨' : '출석'}</button>
+                                                            <button type="button" onclick="toggleBookingAttendance('${bk.id}', '결석')" class="px-1.5 py-0.5 rounded ${isAbsent ? 'bg-rose-600 text-white' : 'bg-white border border-sand text-rose-700'} text-[10px] font-semibold">${isAbsent ? '결석됨' : '결석'}</button>
+                                                            <button type="button" onclick="removeBooking('${bk.id}')" class="hover:text-red-600 px-0.5 font-bold" title="예약 취소">×</button>
+                                                        </div>
+                                                    </div>`;
+                                            }).join('')}
                                         </div>`}
                                     </div>`;
                             }).join('')}</div>
@@ -1251,7 +1372,7 @@
                         await upsertStudentCloud(st); await addLog(`${name} 수강생 정보 및 메모 수정`);
                     }
                 } else {
-                    const newSt = { id: 'st-' + Date.now(), name, phone, ticketName, category, day, time, remaining, total, memo, lastAttended: '-', attendedDates: [] };
+                    const newSt = { id: 'st-' + Date.now(), name, phone, ticketName, category, day, time, remaining, total, memo, lastAttended: '-', attendedDates: [], absentDates: [] };
                     state.students.unshift(newSt);
                     closeStudentModal(); renderAll(); showToast(`${name}님이 신규 등록되었습니다.`);
                     await upsertStudentCloud(newSt); await addLog(`신규 수강생 등록: ${name} (${ticketName})`);
@@ -1271,11 +1392,11 @@
 
             Object.assign(window, {
                 switchTab, toggleMobileSidebar, handleSearch, setCategoryFilter, checkInStudent, undoCheckInToday,
-                extendSessions, copyRenewalNotice, openAddStudentModal, openEditStudentModal, closeStudentModal,
-                saveStudentForm, deleteCurrentStudent, openBookingModal, closeBookingModal, saveBookingForm,
-                removeBooking, handleTicketSelectChange, handleDaySelectChange, submitStudentSelfBooking,
-                renderSelfBookingSlotPreview, openPinModal, closePinModal, verifyAdminPin, handleLockOrPinAction,
-                syncFromCloud, renderAll, renderDashboard, renderStudents, renderTickets, renderSchedule
+                markAbsentStudent, toggleBookingAttendance, extendSessions, copyRenewalNotice, openAddStudentModal,
+                openEditStudentModal, closeStudentModal, saveStudentForm, deleteCurrentStudent, openBookingModal,
+                closeBookingModal, saveBookingForm, removeBooking, handleTicketSelectChange, handleDaySelectChange,
+                submitStudentSelfBooking, renderSelfBookingSlotPreview, openPinModal, closePinModal, verifyAdminPin,
+                handleLockOrPinAction, syncFromCloud, renderAll, renderDashboard, renderStudents, renderTickets, renderSchedule
             });
 
             applyRoleChrome();
